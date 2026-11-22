@@ -1,3 +1,7 @@
+import type { Ionicons } from "@expo/vector-icons";
+
+export type IconName = keyof typeof Ionicons.glyphMap;
+
 export const CURRENT_USER = {
   name: "Alex",
   handle: "@alexquest",

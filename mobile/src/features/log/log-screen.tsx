@@ -3,6 +3,10 @@ import { FlatList, StyleSheet, Text, useWindowDimensions, View } from 'react-nat
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Colors } from '@/constants/colors';
+import {
+  contentWidth as getContentWidth,
+  HORIZONTAL_PADDING,
+} from '@/constants/layout';
 import { useLibrary } from '@/features/library/library-context';
 import type { LibraryStatus, LogGame } from '@/features/library/library-types';
 
@@ -11,9 +15,7 @@ import { StatusPicker, STATUS_LABEL } from './status-picker';
 import { StatusTabs } from './status-tabs';
 
 const COLUMNS = 3;
-const HORIZONTAL_PADDING = 20;
 const GAP = 12;
-const MAX_WIDTH = 480;
 
 export function LogScreen() {
   const { games, updateGameStatus } = useLibrary();
@@ -21,7 +23,7 @@ export function LogScreen() {
   const [pickerGame, setPickerGame] = useState<LogGame | null>(null);
   const { width } = useWindowDimensions();
 
-  const contentWidth = Math.min(width, MAX_WIDTH);
+  const contentWidth = getContentWidth(width);
   const tileWidth = (contentWidth - HORIZONTAL_PADDING * 2 - GAP * (COLUMNS - 1)) / COLUMNS;
 
   const visibleGames = useMemo(

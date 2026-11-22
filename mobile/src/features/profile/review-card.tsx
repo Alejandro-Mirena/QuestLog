@@ -2,6 +2,8 @@ import { Ionicons } from "@expo/vector-icons";
 import { useEffect, useRef } from "react";
 import { Animated, Pressable, StyleSheet, Text, View } from "react-native";
 
+import { GameCover } from "@/components/game-cover";
+import { StarRating } from "@/components/star-rating";
 import { Colors } from "@/constants/colors";
 import { formatRelativeTime } from "@/lib/relative-time";
 
@@ -138,14 +140,12 @@ export function ReviewCard({
   return (
     <View style={styles.card}>
       <View style={styles.header}>
-        <View style={[styles.cover, { backgroundColor: review.tone }]}>
-          <Ionicons
-            name="game-controller"
-            size={18}
-            color="rgba(232, 242, 245, 0.3)"
-            accessible={false}
-          />
-        </View>
+        <GameCover
+          tone={review.tone}
+          iconSize={18}
+          iconColor="rgba(232, 242, 245, 0.3)"
+          style={styles.cover}
+        />
 
         <View style={styles.headerText}>
           <Text style={styles.game} numberOfLines={1}>
@@ -159,22 +159,7 @@ export function ReviewCard({
         </View>
       </View>
 
-      <View
-        style={styles.stars}
-        accessible
-        accessibilityRole="image"
-        accessibilityLabel={`${review.rating} de 5 estrellas`}
-      >
-        {Array.from({ length: 5 }, (_, index) => (
-          <Ionicons
-            key={index}
-            name={index < review.rating ? "star" : "star-outline"}
-            size={13}
-            color={Colors.rating}
-            accessible={false}
-          />
-        ))}
-      </View>
+      <StarRating rating={review.rating} />
 
       <Text style={styles.text}>{review.text}</Text>
 
@@ -203,8 +188,6 @@ const styles = StyleSheet.create({
     width: 44,
     height: 56,
     borderRadius: 8,
-    alignItems: "center",
-    justifyContent: "center",
   },
   headerText: {
     flex: 1,
@@ -218,10 +201,6 @@ const styles = StyleSheet.create({
   date: {
     color: Colors.textMuted,
     fontSize: 11,
-  },
-  stars: {
-    flexDirection: "row",
-    gap: 2,
   },
   text: {
     color: Colors.textMuted,

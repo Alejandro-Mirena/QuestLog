@@ -1,6 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
+import { GameCover } from "@/components/game-cover";
 import { Colors } from "@/constants/colors";
 
 import type { Recommendation } from "./social-types";
@@ -32,14 +33,12 @@ export function RecommendationCard({
       </View>
 
       <View style={styles.body}>
-        <View style={[styles.cover, { backgroundColor: game.tone }]}>
-          <Ionicons
-            name="game-controller"
-            size={18}
-            color="rgba(232, 242, 245, 0.3)"
-            accessible={false}
-          />
-        </View>
+        <GameCover
+          tone={game.tone}
+          iconSize={18}
+          iconColor="rgba(232, 242, 245, 0.3)"
+          style={styles.cover}
+        />
 
         <View style={styles.bodyText}>
           <Text style={styles.game} numberOfLines={2}>
@@ -134,8 +133,6 @@ const styles = StyleSheet.create({
     width: 44,
     height: 56,
     borderRadius: 8,
-    alignItems: "center",
-    justifyContent: "center",
   },
   bodyText: {
     flex: 1,

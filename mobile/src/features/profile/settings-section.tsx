@@ -3,7 +3,7 @@ import { StyleSheet, Switch, Text, View } from "react-native";
 
 import { Colors } from "@/constants/colors";
 
-import type { IconName } from "./profile-data";
+import type { IconName } from "@/constants/user";
 import { useViewPreferences } from "./view-preferences";
 
 export function SettingsSection() {

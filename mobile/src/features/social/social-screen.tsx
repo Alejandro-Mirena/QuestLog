@@ -9,6 +9,10 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { Colors } from "@/constants/colors";
+import {
+  contentWidth as getContentWidth,
+  HORIZONTAL_PADDING,
+} from "@/constants/layout";
 import { useLibrary } from "@/features/library/library-context";
 import type { LogGame } from "@/features/library/library-types";
 import { ReviewCard } from "@/features/profile/review-card";
@@ -25,9 +29,6 @@ import {
 } from "./social-data";
 import { SocialTabs } from "./social-tabs";
 import type { SocialTab } from "./social-types";
-
-const HORIZONTAL_PADDING = 20;
-const MAX_WIDTH = 480;
 
 export function SocialScreen() {
   const { width } = useWindowDimensions();
@@ -66,7 +67,7 @@ export function SocialScreen() {
     }
   }, [availableTabs, tab]);
 
-  const contentWidth = Math.min(width, MAX_WIDTH);
+  const contentWidth = getContentWidth(width);
 
   function handleAdd(game: LogGame) {
     if (!libraryIds.has(game.id)) {

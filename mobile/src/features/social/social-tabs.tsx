@@ -2,12 +2,11 @@ import { Ionicons } from "@expo/vector-icons";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { Colors } from "@/constants/colors";
+import type { IconName } from "@/constants/user";
 
 import type { SocialTab } from "./social-types";
 
-type IconName = keyof typeof Ionicons.glyphMap;
-
-const TABS: Array<{ id: SocialTab; label: string; icon: IconName }> = [
+const TABS: { id: SocialTab; label: string; icon: IconName }[] = [
   { id: "activity", label: "Actividad", icon: "pulse" },
   { id: "reviews", label: "Reseñas", icon: "chatbubble-ellipses" },
   { id: "friends", label: "Amigos", icon: "people" },

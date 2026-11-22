@@ -4,6 +4,10 @@ import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } fr
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { Colors } from "@/constants/colors";
+import {
+  contentWidth as getContentWidth,
+  HORIZONTAL_PADDING,
+} from "@/constants/layout";
 import { useLibrary } from "@/features/library/library-context";
 import { normalizeText } from "@/lib/normalize-text";
 
@@ -18,8 +22,6 @@ import { ResultRow } from "./result-row";
 import { SearchField } from "./search-field";
 import { BEFORE_YEAR_LABEL, BEFORE_YEAR_LIMIT, buildFilterOptions } from "./search-filters";
 
-const HORIZONTAL_PADDING = 20;
-const MAX_WIDTH = 480;
 const WARNING_DURATION = 3000;
 
 export function SearchScreen() {
@@ -49,7 +51,7 @@ export function SearchScreen() {
     return () => clearTimeout(timer);
   }, [limitWarning]);
 
-  const contentWidth = Math.min(width, MAX_WIDTH);
+  const contentWidth = getContentWidth(width);
   const hasFilters =
     query.trim() !== "" ||
     genreFilters.length > 0 ||

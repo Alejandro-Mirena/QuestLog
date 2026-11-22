@@ -2,8 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Tabs } from 'expo-router';
 
 import { Colors } from '@/constants/colors';
-
-type IconName = keyof typeof Ionicons.glyphMap;
+import type { IconName } from '@/constants/user';
 
 type TabItem = {
   /** Debe coincidir con el nombre del archivo en src/app/(navbar) */

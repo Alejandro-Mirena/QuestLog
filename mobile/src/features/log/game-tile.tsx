@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { GameCover } from '@/components/game-cover';
 import { Colors } from '@/constants/colors';
 
 type GameTileProps = {
@@ -25,13 +26,7 @@ export function GameTile({
       accessibilityLabel={`Opciones de estado de ${title}. Actualmente ${statusLabel}.`}
       style={[styles.tile, { width }]}
     >
-      <View style={[styles.cover, { backgroundColor: tone }]}>
-        <Ionicons
-          name="game-controller"
-          size={30}
-          color="rgba(232, 242, 245, 0.28)"
-        />
-      </View>
+      <GameCover tone={tone} iconSize={30} style={styles.cover} />
       <View style={styles.badge}>
         <Ionicons name="ellipsis-horizontal" size={14} color={Colors.textMuted} />
       </View>
@@ -52,8 +47,6 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     borderWidth: 1,
     borderColor: Colors.border,
-    alignItems: 'center',
-    justifyContent: 'center',
     marginBottom: 8,
   },
   badge: {

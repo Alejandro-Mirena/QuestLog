@@ -9,6 +9,10 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { Colors } from "@/constants/colors";
+import {
+  contentWidth as getContentWidth,
+  HORIZONTAL_PADDING,
+} from "@/constants/layout";
 import { CURRENT_USER } from "@/constants/user";
 import { useLibrary } from "@/features/library/library-context";
 import { computeLibraryStats } from "@/features/library/library-stats";
@@ -18,9 +22,6 @@ import { ProfileHeader } from "./profile-header";
 import { ReviewCard } from "./review-card";
 import { SettingsSection } from "./settings-section";
 import { StatsGrid } from "./stats-grid";
-
-const HORIZONTAL_PADDING = 20;
-const MAX_WIDTH = 480;
 
 export function ProfileScreen() {
   const { width } = useWindowDimensions();
@@ -33,7 +34,7 @@ export function ProfileScreen() {
 
   const recentReviews = useMemo(() => reviews.slice(0, 3), [reviews]);
 
-  const contentWidth = Math.min(width, MAX_WIDTH);
+  const contentWidth = getContentWidth(width);
 
   return (
     <SafeAreaView style={styles.screen} edges={["top", "left", "right"]}>

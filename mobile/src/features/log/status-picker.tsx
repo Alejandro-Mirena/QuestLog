@@ -1,10 +1,10 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { GameCover } from '@/components/game-cover';
 import { Colors } from '@/constants/colors';
+import type { IconName } from '@/constants/user';
 import type { LibraryStatus, LogGame } from '@/features/library/library-types';
-
-type IconName = keyof typeof Ionicons.glyphMap;
 
 export const STATUS_LABEL: Record<LibraryStatus, string> = {
   playing: 'Jugando',
@@ -46,9 +46,12 @@ export function StatusPicker({ game, onSelect, onClose }: StatusPickerProps) {
             <View style={styles.handle} />
 
             <View style={styles.header}>
-              <View style={[styles.cover, { backgroundColor: game.tone }]}>
-                <Ionicons name="game-controller" size={22} color="rgba(232, 242, 245, 0.5)" />
-              </View>
+              <GameCover
+                tone={game.tone}
+                iconSize={22}
+                iconColor="rgba(232, 242, 245, 0.5)"
+                style={styles.cover}
+              />
               <View style={styles.headerText}>
                 <Text style={styles.headerTitle} numberOfLines={2}>
                   {game.title}
@@ -155,8 +158,6 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     borderWidth: 1,
     borderColor: Colors.border,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   headerText: {
     flex: 1,

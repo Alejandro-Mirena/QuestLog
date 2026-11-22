@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { StyleSheet, Text, View } from 'react-native';
 
+import { GameCover } from '@/components/game-cover';
 import { Colors } from '@/constants/colors';
 
 type GameCardProps = {
@@ -13,13 +14,17 @@ type GameCardProps = {
 export function GameCard({ title, genre, rating, tone }: GameCardProps) {
   return (
     <View style={styles.card}>
-      <View style={[styles.cover, { backgroundColor: tone }]}>
-        <Ionicons name="game-controller" size={36} color="rgba(232, 242, 245, 0.28)" />
+      <GameCover tone={tone} iconSize={36} style={styles.cover}>
         <View style={styles.rating}>
-          <Ionicons name="star" size={11} color={Colors.rating} />
+          <Ionicons
+            name="star"
+            size={11}
+            color={Colors.rating}
+            accessible={false}
+          />
           <Text style={styles.ratingText}>{rating.toFixed(1)}</Text>
         </View>
-      </View>
+      </GameCover>
       <Text style={styles.title} numberOfLines={1}>
         {title}
       </Text>
@@ -37,8 +42,6 @@ const styles = StyleSheet.create({
   cover: {
     height: 190,
     borderRadius: 14,
-    alignItems: 'center',
-    justifyContent: 'center',
     marginBottom: 10,
   },
   rating: {

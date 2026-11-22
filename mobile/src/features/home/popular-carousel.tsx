@@ -8,7 +8,7 @@ import { POPULAR_GAMES } from './popular-games';
 export function PopularCarousel() {
   return (
     <View style={styles.section}>
-      <Text style={styles.title}>Populares esta semana</Text>
+      <Text style={styles.title}>Populares</Text>
       <FlatList
         data={POPULAR_GAMES}
         keyExtractor={(game) => game.id}

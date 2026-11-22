@@ -1,9 +1,6 @@
-import type { Ionicons } from '@expo/vector-icons';
-
 import { Colors } from '@/constants/colors';
+import type { IconName } from '@/constants/user';
 import type { LibraryStats } from '@/features/library/library-stats';
-
-export type IconName = keyof typeof Ionicons.glyphMap;
 
 export type ProfileStat = {
   id: string;

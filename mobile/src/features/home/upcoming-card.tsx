@@ -30,13 +30,13 @@ export function UpcomingCard({
   platforms,
   tone,
 }: UpcomingCardProps) {
-  const [, month, day] = releaseDate.split("-").map(Number);
+  const [year, month, day] = releaseDate.split("-").map(Number);
 
   return (
     <View style={styles.card}>
       <View style={[styles.cover, { backgroundColor: tone }]}>
         <Text style={styles.day}>{day}</Text>
-        <Text style={styles.month}>{MONTHS[month - 1]} 2026</Text>
+        <Text style={styles.month}>{MONTHS[month - 1]} {year}</Text>
       </View>
       <Text style={styles.title} numberOfLines={2}>
         {title}

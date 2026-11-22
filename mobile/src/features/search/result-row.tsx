@@ -1,6 +1,6 @@
-import { Ionicons } from "@expo/vector-icons";
 import { StyleSheet, Text, View } from "react-native";
 
+import { GameCover } from "@/components/game-cover";
 import { Colors } from "@/constants/colors";
 import type { LogGame } from "@/features/library/library-types";
 
@@ -11,9 +11,12 @@ type ResultRowProps = {
 export function ResultRow({ game }: ResultRowProps) {
   return (
     <View style={styles.row}>
-      <View style={[styles.cover, { backgroundColor: game.tone }]}>
-        <Ionicons name="game-controller" size={16} color="rgba(232, 242, 245, 0.3)" />
-      </View>
+      <GameCover
+        tone={game.tone}
+        iconSize={16}
+        iconColor="rgba(232, 242, 245, 0.3)"
+        style={styles.cover}
+      />
 
       <View style={styles.info}>
         <Text style={styles.title} numberOfLines={1}>
@@ -45,8 +48,6 @@ const styles = StyleSheet.create({
     width: 44,
     height: 56,
     borderRadius: 8,
-    alignItems: "center",
-    justifyContent: "center",
   },
   info: {
     flex: 1,
