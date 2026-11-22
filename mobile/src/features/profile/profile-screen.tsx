@@ -9,6 +9,7 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { Colors } from "@/constants/colors";
+import { CURRENT_USER } from "@/constants/user";
 import { useLibrary } from "@/features/library/library-context";
 import { computeLibraryStats } from "@/features/library/library-stats";
 
@@ -43,15 +44,15 @@ export function ProfileScreen() {
         <View style={styles.header}>
           <Text style={styles.title}>Perfil</Text>
           <Text style={styles.subtitle}>
-            Tus estadísticas, tus reseñas y ajustes
+            Tus estadísticas, tus reseñas y preferencias
           </Text>
         </View>
 
         <ProfileHeader
-          name="Alex"
-          handle="@alexquest"
-          bio="Cazador de logros y RPGs por turnos. Siempre con algo pendiente en la biblioteca."
-          memberSince="Miembro desde 2024"
+          name={CURRENT_USER.name}
+          handle={CURRENT_USER.handle}
+          bio={CURRENT_USER.bio}
+          memberSince={CURRENT_USER.memberSince}
         />
 
         <View style={styles.section}>
@@ -69,7 +70,7 @@ export function ProfileScreen() {
         </View>
 
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Ajustes</Text>
+          <Text style={styles.sectionTitle}>Preferencias de vista</Text>
           <SettingsSection />
         </View>
       </ScrollView>

@@ -16,7 +16,7 @@ export type Review = {
   id: string;
   game: string;
   rating: number;
-  date: string;
+  minutesAgo: number;
   text: string;
   tone: string;
 };

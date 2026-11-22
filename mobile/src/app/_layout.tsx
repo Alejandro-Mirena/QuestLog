@@ -4,6 +4,7 @@ import { StatusBar } from 'expo-status-bar';
 
 import { Colors } from '@/constants/colors';
 import { LibraryProvider } from '@/features/library/library-context';
+import { ViewPreferencesProvider } from '@/features/profile/view-preferences';
 
 const navigationTheme = {
   ...DarkTheme,
@@ -30,8 +31,10 @@ export default function RootLayout() {
         <meta name="theme-color" content="#0A0F12" />
       </Head>
       <LibraryProvider>
-        <Stack screenOptions={{ headerShown: false }} />
-        <StatusBar style="light" />
+        <ViewPreferencesProvider>
+          <Stack screenOptions={{ headerShown: false }} />
+          <StatusBar style="light" />
+        </ViewPreferencesProvider>
       </LibraryProvider>
     </ThemeProvider>
   );

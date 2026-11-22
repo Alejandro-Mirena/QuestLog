@@ -41,6 +41,8 @@ export function FriendCard({
             ? `Dejar de seguir a ${friend.author.name}`
             : `Seguir a ${friend.author.name}`
         }
+        accessibilityState={{ selected: isFollowing }}
+        aria-pressed={isFollowing}
         style={[
           styles.button,
           isFollowing ? styles.buttonFollowing : styles.buttonFollow,
@@ -58,6 +60,7 @@ export function FriendCard({
           name={isFollowing ? "checkmark" : "add"}
           size={13}
           color={isFollowing ? Colors.primary : Colors.background}
+          accessible={false}
         />
       </Pressable>
     </View>

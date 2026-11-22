@@ -3,6 +3,7 @@ import { useEffect, useRef } from "react";
 import { Animated, Pressable, StyleSheet, Text, View } from "react-native";
 
 import { Colors } from "@/constants/colors";
+import { formatRelativeTime } from "@/lib/relative-time";
 
 import type { Review } from "@/features/library/library-types";
 
@@ -95,11 +96,14 @@ function LikeButton({ likes, liked, onLike }: LikeButtonProps) {
       hitSlop={10}
       accessibilityRole="button"
       accessibilityLabel={liked ? "Quitar me gusta" : "Me gusta"}
+      accessibilityState={{ selected: liked }}
+      aria-pressed={liked}
       style={styles.like}
     >
       <View style={styles.heartWrap}>
         <Animated.View
           pointerEvents="none"
+          accessible={false}
           style={[
             styles.ring,
             { opacity: ringOpacity, transform: [{ scale: ringScale }] },
@@ -110,6 +114,7 @@ function LikeButton({ likes, liked, onLike }: LikeButtonProps) {
             name={liked ? "heart" : "heart-outline"}
             size={17}
             color={liked ? Colors.danger : Colors.textMuted}
+            accessible={false}
           />
         </Animated.View>
       </View>
@@ -138,6 +143,7 @@ export function ReviewCard({
             name="game-controller"
             size={18}
             color="rgba(232, 242, 245, 0.3)"
+            accessible={false}
           />
         </View>
 
@@ -147,14 +153,16 @@ export function ReviewCard({
           </Text>
           <Text style={styles.date} numberOfLines={1}>
             {author
-              ? `${author.name} · ${author.handle} · ${review.date}`
-              : review.date}
+              ? `${author.name} · ${author.handle} · ${formatRelativeTime(review.minutesAgo)}`
+              : formatRelativeTime(review.minutesAgo)}
           </Text>
         </View>
       </View>
 
       <View
         style={styles.stars}
+        accessible
+        accessibilityRole="image"
         accessibilityLabel={`${review.rating} de 5 estrellas`}
       >
         {Array.from({ length: 5 }, (_, index) => (
@@ -163,6 +171,7 @@ export function ReviewCard({
             name={index < review.rating ? "star" : "star-outline"}
             size={13}
             color={Colors.rating}
+            accessible={false}
           />
         ))}
       </View>

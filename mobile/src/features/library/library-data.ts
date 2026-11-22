@@ -1,3 +1,5 @@
+import { DAY, WEEK } from "@/lib/relative-time";
+
 import { CATALOG } from "./catalog";
 import type { LibraryStatus, LogGame, Review } from "./library-types";
 
@@ -39,7 +41,7 @@ export const INITIAL_REVIEWS: Review[] = [
     id: "silksong",
     game: CATALOG.silksong.title,
     rating: 5,
-    date: "Hace 2 días",
+    minutesAgo: 2 * DAY,
     text: "La espera valió cada año. El combate es más rápido que el original y el mapa por fin respeta tu tiempo.",
     tone: CATALOG.silksong.tone,
   },
@@ -47,7 +49,7 @@ export const INITIAL_REVIEWS: Review[] = [
     id: "expedition-33",
     game: CATALOG["expedition-33"].title,
     rating: 5,
-    date: "Hace 1 semana",
+    minutesAgo: WEEK,
     text: "El mejor sistema de combate por turnos que he jugado. Cada personaje aporta algo distinto y la historia no decae.",
     tone: CATALOG["expedition-33"].tone,
   },
@@ -55,7 +57,7 @@ export const INITIAL_REVIEWS: Review[] = [
     id: "balatro",
     game: CATALOG.balatro.title,
     rating: 4,
-    date: "Hace 3 semanas",
+    minutesAgo: 3 * WEEK,
     text: "Pensé que sería un juego corto y llevo 60 horas. Solo le falta un poco más de variedad en los jefes finales.",
     tone: CATALOG.balatro.tone,
   },

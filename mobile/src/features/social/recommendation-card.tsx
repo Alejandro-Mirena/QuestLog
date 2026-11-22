@@ -37,6 +37,7 @@ export function RecommendationCard({
             name="game-controller"
             size={18}
             color="rgba(232, 242, 245, 0.3)"
+            accessible={false}
           />
         </View>
 
@@ -61,6 +62,7 @@ export function RecommendationCard({
             ? `${game.title} ya está en tu log`
             : `Añadir ${game.title} a Mi Log`
         }
+        accessibilityState={{ disabled: alreadyAdded }}
         style={[
           styles.button,
           alreadyAdded ? styles.buttonAdded : styles.buttonAdd,
@@ -70,6 +72,7 @@ export function RecommendationCard({
           name={alreadyAdded ? "checkmark" : "add"}
           size={14}
           color={alreadyAdded ? Colors.primary : Colors.background}
+          accessible={false}
         />
         <Text
           style={[

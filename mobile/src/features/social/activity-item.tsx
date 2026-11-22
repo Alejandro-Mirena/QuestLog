@@ -2,8 +2,9 @@ import { Ionicons } from "@expo/vector-icons";
 import { StyleSheet, Text, View } from "react-native";
 
 import { Colors } from "@/constants/colors";
+import { CURRENT_USER } from "@/constants/user";
+import { formatRelativeTime } from "@/lib/relative-time";
 
-import { formatRelativeTime } from "./social-data";
 import type { ActivityEvent, ActivityType } from "./social-types";
 
 type IconName = keyof typeof Ionicons.glyphMap;
@@ -48,14 +49,16 @@ type ActivityItemProps = {
 
 export function ActivityItem({ event }: ActivityItemProps) {
   const action = ACTIONS[event.type];
-  const isOwn = event.author.handle === "@alexquest";
+  const isOwn = event.author.handle === CURRENT_USER.handle;
   const rating = event.rating;
 
   return (
     <View style={styles.card}>
       <View style={styles.header}>
         <View style={[styles.avatar, { backgroundColor: event.author.tone }]}>
-          <Text style={styles.initial}>{event.author.name.charAt(0)}</Text>
+          <Text style={styles.initial} accessible={false}>
+            {event.author.name.charAt(0)}
+          </Text>
         </View>
 
         <View style={styles.author}>
@@ -72,6 +75,7 @@ export function ActivityItem({ event }: ActivityItemProps) {
             name="game-controller"
             size={18}
             color="rgba(232, 242, 245, 0.3)"
+            accessible={false}
           />
         </View>
 
@@ -84,11 +88,18 @@ export function ActivityItem({ event }: ActivityItemProps) {
           </Text>
 
           <View style={styles.meta}>
-            <Ionicons name={action.icon} size={13} color={action.color} />
+            <Ionicons
+              name={action.icon}
+              size={13}
+              color={action.color}
+              accessible={false}
+            />
 
             {rating !== undefined ? (
               <View
                 style={styles.stars}
+                accessible
+                accessibilityRole="image"
                 accessibilityLabel={`${rating} de 5 estrellas`}
               >
                 {Array.from({ length: 5 }, (_, index) => (
@@ -97,6 +108,7 @@ export function ActivityItem({ event }: ActivityItemProps) {
                     name={index < rating ? "star" : "star-outline"}
                     size={12}
                     color={Colors.rating}
+                    accessible={false}
                   />
                 ))}
               </View>

@@ -17,12 +17,15 @@ const TABS: Array<{ id: SocialTab; label: string; icon: IconName }> = [
 type SocialTabsProps = {
   value: SocialTab;
   onChange: (tab: SocialTab) => void;
+  tabs?: SocialTab[];
 };
 
-export function SocialTabs({ value, onChange }: SocialTabsProps) {
+export function SocialTabs({ value, onChange, tabs }: SocialTabsProps) {
+  const visibleTabs = tabs ?? TABS.map((tab) => tab.id);
+
   return (
     <View style={styles.container}>
-      {TABS.map((tab) => {
+      {TABS.filter((tab) => visibleTabs.includes(tab.id)).map((tab) => {
         const active = tab.id === value;
 
         return (
@@ -38,6 +41,7 @@ export function SocialTabs({ value, onChange }: SocialTabsProps) {
               name={tab.icon}
               size={13}
               color={active ? Colors.background : Colors.primary}
+              accessible={false}
             />
             <Text style={[styles.label, active && styles.labelActive]}>
               {tab.label}

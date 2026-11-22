@@ -1,9 +1,11 @@
 import { Colors } from "@/constants/colors";
+import { CURRENT_USER } from "@/constants/user";
 import type {
   LibraryStatus,
   LogGame,
   Review,
 } from "@/features/library/library-types";
+import { DAY, HOUR } from "@/lib/relative-time";
 
 import type {
   ActivityAuthor,
@@ -15,13 +17,9 @@ import type {
   Recommendation,
 } from "./social-types";
 
-const HOUR = 60;
-const DAY = 24 * HOUR;
-const WEEK = 7 * DAY;
-
 export const ALEX: ActivityAuthor = {
   name: "Tú",
-  handle: "@alexquest",
+  handle: CURRENT_USER.handle,
   tone: Colors.primary,
 };
 
@@ -97,7 +95,7 @@ export const COMMUNITY_REVIEWS: CommunityReview[] = [
     author: ANA,
     game: "Hollow Knight: Silksong",
     rating: 5,
-    date: "Hace 4 h",
+    minutesAgo: 4 * HOUR,
     text: "El combate es rapidísimo y el mapa por fin respeta tu tiempo. Mejoró todo lo bueno del original.",
     tone: "#123038",
     likes: 12,
@@ -107,7 +105,7 @@ export const COMMUNITY_REVIEWS: CommunityReview[] = [
     author: MARCOS,
     game: "Clair Obscur: Expedition 33",
     rating: 4,
-    date: "Ayer",
+    minutesAgo: DAY,
     text: "Un sistema de turnos con esquivas y paradas. Cada personaje aporta algo distinto al equipo.",
     tone: "#1B2A36",
     likes: 8,
@@ -117,7 +115,7 @@ export const COMMUNITY_REVIEWS: CommunityReview[] = [
     author: LUCIA,
     game: "Hades II",
     rating: 5,
-    date: "Hace 3 días",
+    minutesAgo: 3 * DAY,
     text: "La nueva protagonista tiene un ritmo propio y la música vuelve a estar a la altura del mito.",
     tone: "#2A2233",
     likes: 5,
@@ -216,49 +214,6 @@ const FRIENDS: Friend[] = [
   },
 ];
 
-export function parseRelativeTime(label: string): number {
-  if (label === "Ayer") {
-    return DAY;
-  }
-
-  const match = label.match(/Hace (\d+) (min|minutos?|h|d[ií]as?|semanas?)/i);
-  if (!match) {
-    return 0;
-  }
-
-  const amount = Number(match[1]);
-  const unit = match[2].toLowerCase();
-
-  if (unit === "min" || unit.startsWith("minuto")) {
-    return amount;
-  }
-  if (unit === "h") {
-    return amount * HOUR;
-  }
-  if (unit.startsWith("semana")) {
-    return amount * WEEK;
-  }
-  return amount * DAY;
-}
-
-export function formatRelativeTime(minutes: number): string {
-  if (minutes < HOUR) {
-    return `Hace ${minutes} min`;
-  }
-  if (minutes < DAY) {
-    return `Hace ${Math.round(minutes / HOUR)} h`;
-  }
-  if (minutes < 2 * DAY) {
-    return "Ayer";
-  }
-  if (minutes < WEEK) {
-    return `Hace ${Math.round(minutes / DAY)} días`;
-  }
-
-  const weeks = Math.round(minutes / WEEK);
-  return weeks === 1 ? "Hace 1 semana" : `Hace ${weeks} semanas`;
-}
-
 export function buildActivityFeed(
   games: LogGame[],
   reviews: Review[]
@@ -269,26 +224,23 @@ export function buildActivityFeed(
     author: ALEX,
     game: review.game,
     tone: review.tone,
-    minutesAgo: parseRelativeTime(review.date),
+    minutesAgo: review.minutesAgo,
     rating: review.rating,
     quote: review.text,
   }));
 
-  const ownCompleted: ActivityEvent[] = games
-    .filter((game) => game.status === "completed")
-    .map((game, index) => {
-      const review = reviews.find((item) => item.id === game.id);
+  const reviewedIds = new Set(reviews.map((review) => review.id));
 
-      return {
-        id: `own-completed-${game.id}`,
-        type: "completed" as const,
-        author: ALEX,
-        game: game.title,
-        tone: game.tone,
-        minutesAgo: review ? parseRelativeTime(review.date) : (index + 2) * DAY,
-        rating: review?.rating,
-      };
-    });
+  const ownCompleted: ActivityEvent[] = games
+    .filter((game) => game.status === "completed" && !reviewedIds.has(game.id))
+    .map((game, index) => ({
+      id: `own-completed-${game.id}`,
+      type: "completed" as const,
+      author: ALEX,
+      game: game.title,
+      tone: game.tone,
+      minutesAgo: (index + 2) * DAY,
+    }));
 
   return [...COMMUNITY_EVENTS, ...ownReviews, ...ownCompleted].sort(
     (a, b) => a.minutesAgo - b.minutesAgo

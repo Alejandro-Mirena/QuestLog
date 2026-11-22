@@ -1,33 +1,37 @@
 import { Ionicons } from "@expo/vector-icons";
-import { useState } from "react";
 import { StyleSheet, Switch, Text, View } from "react-native";
 
 import { Colors } from "@/constants/colors";
 
 import type { IconName } from "./profile-data";
+import { useViewPreferences } from "./view-preferences";
 
 export function SettingsSection() {
-  const [notifications, setNotifications] = useState(true);
-  const [publicProfile, setPublicProfile] = useState(false);
+  const {
+    showExampleActivity,
+    showFriends,
+    setShowExampleActivity,
+    setShowFriends,
+  } = useViewPreferences();
 
   return (
     <View style={styles.card}>
       <SettingsRow
-        icon="notifications"
-        label="Notificaciones"
-        description="Lanzamientos y actividad de la comunidad"
-        value={notifications}
-        onValueChange={setNotifications}
+        icon="pulse"
+        label="Mostrar actividad de ejemplo"
+        description="Pestaña de actividad en Social"
+        value={showExampleActivity}
+        onValueChange={setShowExampleActivity}
       />
 
       <View style={styles.divider} />
 
       <SettingsRow
-        icon="globe"
-        label="Perfil público"
-        description="Cualquiera puede ver tus reseñas"
-        value={publicProfile}
-        onValueChange={setPublicProfile}
+        icon="people"
+        label="Mostrar amigos"
+        description="Pestaña de amigos en Social"
+        value={showFriends}
+        onValueChange={setShowFriends}
       />
     </View>
   );
@@ -51,7 +55,12 @@ function SettingsRow({
   return (
     <View style={styles.row}>
       <View style={styles.iconWrap}>
-        <Ionicons name={icon} size={18} color={Colors.textMuted} />
+        <Ionicons
+          name={icon}
+          size={18}
+          color={Colors.textMuted}
+          accessible={false}
+        />
       </View>
 
       <View style={styles.rowText}>

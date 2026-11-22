@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   ScrollView,
   StyleSheet,
@@ -12,6 +12,7 @@ import { Colors } from "@/constants/colors";
 import { useLibrary } from "@/features/library/library-context";
 import type { LogGame } from "@/features/library/library-types";
 import { ReviewCard } from "@/features/profile/review-card";
+import { useViewPreferences } from "@/features/profile/view-preferences";
 
 import { ActivityItem } from "./activity-item";
 import { FriendCard } from "./friend-card";
@@ -31,6 +32,7 @@ const MAX_WIDTH = 480;
 export function SocialScreen() {
   const { width } = useWindowDimensions();
   const { games, reviews, addGame } = useLibrary();
+  const { showExampleActivity, showFriends } = useViewPreferences();
 
   const [tab, setTab] = useState<SocialTab>("activity");
   const [likedReviews, setLikedReviews] = useState<string[]>([]);
@@ -47,6 +49,22 @@ export function SocialScreen() {
     () => new Set(games.map((game) => game.id)),
     [games]
   );
+
+  const availableTabs = useMemo<SocialTab[]>(
+    () =>
+      (["activity", "reviews", "friends", "recommendations"] as SocialTab[]).filter(
+        (item) =>
+          (item !== "activity" || showExampleActivity) &&
+          (item !== "friends" || showFriends)
+      ),
+    [showExampleActivity, showFriends]
+  );
+
+  useEffect(() => {
+    if (!availableTabs.includes(tab)) {
+      setTab(availableTabs[0]);
+    }
+  }, [availableTabs, tab]);
 
   const contentWidth = Math.min(width, MAX_WIDTH);
 
@@ -80,12 +98,12 @@ export function SocialScreen() {
       >
         <View style={styles.header}>
           <Text style={styles.title}>Social</Text>
-          <Text style={styles.subtitle}>La actividad de tu comunidad</Text>
+          <Text style={styles.subtitle}>Comunidad de ejemplo</Text>
         </View>
 
-        <SocialTabs value={tab} onChange={setTab} />
+        <SocialTabs value={tab} onChange={setTab} tabs={availableTabs} />
 
-        {tab === "activity" && (
+        {tab === "activity" && showExampleActivity && (
           <View style={styles.section}>
             <Text style={styles.sectionTitle}>Actividad reciente</Text>
             <View style={styles.feed}>
@@ -118,7 +136,7 @@ export function SocialScreen() {
           </View>
         )}
 
-        {tab === "friends" && (
+        {tab === "friends" && showFriends && (
           <View style={styles.section}>
             <Text style={styles.sectionTitle}>Amigos</Text>
             <View style={styles.feed}>
