@@ -19,6 +19,7 @@ export function StatusTabs({ value, onChange }: StatusTabsProps) {
   return (
     <ScrollView
       horizontal
+      accessibilityRole="tablist"
       showsHorizontalScrollIndicator={false}
       contentContainerStyle={styles.list}
     >

@@ -7,9 +7,16 @@ type FilterSectionProps = {
   options: string[];
   selected: string[];
   onToggle: (value: string) => void;
+  role?: "checkbox" | "radio";
 };
 
-export function FilterSection({ title, options, selected, onToggle }: FilterSectionProps) {
+export function FilterSection({
+  title,
+  options,
+  selected,
+  onToggle,
+  role = "checkbox",
+}: FilterSectionProps) {
   return (
     <View style={styles.section}>
       <Text style={styles.title}>{title}</Text>
@@ -21,8 +28,9 @@ export function FilterSection({ title, options, selected, onToggle }: FilterSect
             <Pressable
               key={option}
               onPress={() => onToggle(option)}
-              accessibilityRole="button"
-              accessibilityState={{ selected: isSelected }}
+              accessibilityRole={role}
+              accessibilityState={{ checked: isSelected }}
+              aria-checked={isSelected}
               style={[styles.chip, isSelected && styles.chipSelected]}
             >
               <Text style={[styles.chipLabel, isSelected && styles.chipLabelSelected]}>

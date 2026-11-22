@@ -1,4 +1,5 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { Ionicons } from "@expo/vector-icons";
 import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
@@ -15,16 +16,11 @@ import {
 } from "./filter-selection";
 import { ResultRow } from "./result-row";
 import { SearchField } from "./search-field";
-import {
-  BEFORE_YEAR_LABEL,
-  BEFORE_YEAR_LIMIT,
-  GENRES,
-  PLATFORMS,
-  YEARS,
-} from "./search-filters";
+import { BEFORE_YEAR_LABEL, BEFORE_YEAR_LIMIT, buildFilterOptions } from "./search-filters";
 
 const HORIZONTAL_PADDING = 20;
 const MAX_WIDTH = 480;
+const WARNING_DURATION = 3000;
 
 export function SearchScreen() {
   const { width } = useWindowDimensions();
@@ -34,6 +30,24 @@ export function SearchScreen() {
   const [genreFilters, setGenreFilters] = useState<string[]>([]);
   const [platformFilters, setPlatformFilters] = useState<string[]>([]);
   const [yearFilters, setYearFilters] = useState<string[]>([]);
+  const [limitWarning, setLimitWarning] = useState<{
+    text: string;
+    id: number;
+  } | null>(null);
+
+  const { genres, platforms, years } = useMemo(
+    () => buildFilterOptions(games),
+    [games]
+  );
+
+  useEffect(() => {
+    if (limitWarning === null) {
+      return;
+    }
+
+    const timer = setTimeout(() => setLimitWarning(null), WARNING_DURATION);
+    return () => clearTimeout(timer);
+  }, [limitWarning]);
 
   const contentWidth = Math.min(width, MAX_WIDTH);
   const hasFilters =
@@ -85,12 +99,30 @@ export function SearchScreen() {
     });
   }, [games, query, genreFilters, platformFilters, yearFilters]);
 
+  function showLimit(max: number) {
+    setLimitWarning((current) => ({
+      text: `Máximo ${max} · se reemplaza el primero.`,
+      id: (current?.id ?? 0) + 1,
+    }));
+  }
+
   function toggleGenre(value: string) {
+    if (!genreFilters.includes(value) && genreFilters.length >= MAX_GENRE_FILTERS) {
+      showLimit(MAX_GENRE_FILTERS);
+    }
     setGenreFilters((current) => toggleSelection(current, value, MAX_GENRE_FILTERS));
   }
 
   function togglePlatform(value: string) {
-    setPlatformFilters((current) => toggleSelection(current, value, MAX_PLATFORM_FILTERS));
+    if (
+      !platformFilters.includes(value) &&
+      platformFilters.length >= MAX_PLATFORM_FILTERS
+    ) {
+      showLimit(MAX_PLATFORM_FILTERS);
+    }
+    setPlatformFilters((current) =>
+      toggleSelection(current, value, MAX_PLATFORM_FILTERS)
+    );
   }
 
   function toggleYear(value: string) {
@@ -102,6 +134,7 @@ export function SearchScreen() {
     setGenreFilters([]);
     setPlatformFilters([]);
     setYearFilters([]);
+    setLimitWarning(null);
   }
 
   return (
@@ -117,17 +150,30 @@ export function SearchScreen() {
 
         <FilterSection
           title="Género"
-          options={GENRES}
+          options={genres}
           selected={genreFilters}
           onToggle={toggleGenre}
         />
         <FilterSection
           title="Plataforma"
-          options={PLATFORMS}
+          options={platforms}
           selected={platformFilters}
           onToggle={togglePlatform}
         />
-        <FilterSection title="Año" options={YEARS} selected={yearFilters} onToggle={toggleYear} />
+        <FilterSection
+          title="Año"
+          options={years}
+          selected={yearFilters}
+          onToggle={toggleYear}
+          role="radio"
+        />
+
+        {limitWarning !== null && (
+          <View style={styles.limitWarning} accessibilityLiveRegion="polite">
+            <Ionicons name="alert-circle" size={14} color={Colors.rating} />
+            <Text style={styles.limitWarningText}>{limitWarning.text}</Text>
+          </View>
+        )}
 
         <View style={styles.resultsHeader}>
           <Text style={styles.resultsTitle}>
@@ -172,6 +218,17 @@ const styles = StyleSheet.create({
     fontSize: 30,
     fontWeight: "700",
     letterSpacing: -0.5,
+  },
+  limitWarning: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    marginTop: -12,
+  },
+  limitWarningText: {
+    flex: 1,
+    color: Colors.rating,
+    fontSize: 12,
   },
   resultsHeader: {
     flexDirection: "row",

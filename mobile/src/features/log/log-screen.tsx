@@ -4,9 +4,10 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Colors } from '@/constants/colors';
 import { useLibrary } from '@/features/library/library-context';
-import type { LibraryStatus } from '@/features/library/library-types';
+import type { LibraryStatus, LogGame } from '@/features/library/library-types';
 
 import { GameTile } from './game-tile';
+import { StatusPicker, STATUS_LABEL } from './status-picker';
 import { StatusTabs } from './status-tabs';
 
 const COLUMNS = 3;
@@ -15,24 +16,33 @@ const GAP = 12;
 const MAX_WIDTH = 480;
 
 export function LogScreen() {
-  const { games } = useLibrary();
+  const { games, updateGameStatus } = useLibrary();
   const [status, setStatus] = useState<LibraryStatus>('playing');
+  const [pickerGame, setPickerGame] = useState<LogGame | null>(null);
   const { width } = useWindowDimensions();
 
   const contentWidth = Math.min(width, MAX_WIDTH);
   const tileWidth = (contentWidth - HORIZONTAL_PADDING * 2 - GAP * (COLUMNS - 1)) / COLUMNS;
 
-  // Se recalcula cuando cambia la pestaña o cuando el contexto recibe un juego nuevo.
   const visibleGames = useMemo(
     () => games.filter((game) => game.status === status),
     [games, status]
   );
 
+  function handleSelect(newStatus: LibraryStatus) {
+    if (!pickerGame) {
+      return;
+    }
+
+    updateGameStatus(pickerGame.id, newStatus);
+    setPickerGame(null);
+  }
+
   return (
     <SafeAreaView style={styles.screen} edges={['top', 'left', 'right']}>
       <View style={[styles.header, { width: contentWidth }]}>
         <Text style={styles.title}>Mi Log</Text>
-        <Text style={styles.subtitle}>Tu biblioteca por estado</Text>
+        <Text style={styles.subtitle}>Toca un juego para elegir su estado</Text>
         <StatusTabs value={status} onChange={setStatus} />
       </View>
 
@@ -42,7 +52,13 @@ export function LogScreen() {
         keyExtractor={(game) => game.id}
         numColumns={COLUMNS}
         renderItem={({ item }) => (
-          <GameTile title={item.title} tone={item.tone} width={tileWidth} />
+          <GameTile
+            title={item.title}
+            tone={item.tone}
+            width={tileWidth}
+            statusLabel={STATUS_LABEL[item.status]}
+            onPress={() => setPickerGame(item)}
+          />
         )}
         columnWrapperStyle={styles.row}
         contentContainerStyle={[styles.grid, { width: contentWidth }]}
@@ -50,6 +66,12 @@ export function LogScreen() {
           <Text style={styles.empty}>Aún no tienes juegos en este estado.</Text>
         }
         showsVerticalScrollIndicator={false}
+      />
+
+      <StatusPicker
+        game={pickerGame}
+        onSelect={handleSelect}
+        onClose={() => setPickerGame(null)}
       />
     </SafeAreaView>
   );

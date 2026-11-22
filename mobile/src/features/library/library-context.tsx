@@ -2,12 +2,13 @@ import { createContext, useCallback, useContext, useMemo, useState } from "react
 import type { ReactNode } from "react";
 
 import { INITIAL_GAMES, INITIAL_REVIEWS } from "./library-data";
-import type { LogGame, Review } from "./library-types";
+import type { LibraryStatus, LogGame, Review } from "./library-types";
 
 type LibraryContextValue = {
   games: LogGame[];
   reviews: Review[];
   addGame: (game: LogGame) => void;
+  updateGameStatus: (id: string, status: LibraryStatus) => void;
 };
 
 const LibraryContext = createContext<LibraryContextValue | null>(null);
@@ -20,9 +21,15 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
     setGames((current) => [game, ...current]);
   }, []);
 
+  const updateGameStatus = useCallback((id: string, status: LibraryStatus) => {
+    setGames((current) =>
+      current.map((game) => (game.id === id ? { ...game, status } : game))
+    );
+  }, []);
+
   const value = useMemo(
-    () => ({ games, reviews, addGame }),
-    [games, reviews, addGame]
+    () => ({ games, reviews, addGame, updateGameStatus }),
+    [games, reviews, addGame, updateGameStatus]
   );
 
   return <LibraryContext.Provider value={value}>{children}</LibraryContext.Provider>;
