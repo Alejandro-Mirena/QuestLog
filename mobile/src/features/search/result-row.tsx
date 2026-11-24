@@ -1,4 +1,5 @@
-import { StyleSheet, Text, View } from "react-native";
+import { useRouter } from "expo-router";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { GameCover } from "@/components/game-cover";
 import { Colors } from "@/constants/colors";
@@ -9,8 +10,15 @@ type ResultRowProps = {
 };
 
 export function ResultRow({ game }: ResultRowProps) {
+  const router = useRouter();
+
   return (
-    <View style={styles.row}>
+    <Pressable
+      onPress={() => router.push(`/game/${game.id}`)}
+      accessibilityRole="button"
+      accessibilityLabel={`Ver detalles de ${game.title}`}
+      style={styles.row}
+    >
       <GameCover
         tone={game.tone}
         iconSize={16}
@@ -29,7 +37,7 @@ export function ResultRow({ game }: ResultRowProps) {
           {game.genres.join(" · ")}
         </Text>
       </View>
-    </View>
+    </Pressable>
   );
 }
 

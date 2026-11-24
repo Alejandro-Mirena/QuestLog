@@ -1,4 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
+import { useRouter } from "expo-router";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { GameCover } from "@/components/game-cover";
@@ -17,6 +18,7 @@ export function RecommendationCard({
   alreadyAdded,
   onAdd,
 }: RecommendationCardProps) {
+  const router = useRouter();
   const { author, game, note } = recommendation;
 
   return (
@@ -32,7 +34,12 @@ export function RecommendationCard({
         </View>
       </View>
 
-      <View style={styles.body}>
+      <Pressable
+        onPress={() => router.push(`/game/${game.id}`)}
+        accessibilityRole="button"
+        accessibilityLabel={`Ver detalles de ${game.title}`}
+        style={styles.body}
+      >
         <GameCover
           tone={game.tone}
           iconSize={18}
@@ -49,7 +56,7 @@ export function RecommendationCard({
           </Text>
           <Text style={styles.note}>{`"${note}"`}</Text>
         </View>
-      </View>
+      </Pressable>
 
       <Pressable
         onPress={onAdd}

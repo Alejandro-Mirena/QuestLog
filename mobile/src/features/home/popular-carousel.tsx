@@ -14,6 +14,7 @@ export function PopularCarousel() {
         keyExtractor={(game) => game.id}
         renderItem={({ item }) => (
           <GameCard
+            id={item.id}
             title={item.title}
             genre={item.genre}
             rating={item.rating}

@@ -1,4 +1,5 @@
-import { StyleSheet, Text, View } from "react-native";
+import { useRouter } from "expo-router";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { Colors } from "@/constants/colors";
 
@@ -18,6 +19,7 @@ const MONTHS = [
 ];
 
 type UpcomingCardProps = {
+  id: string;
   title: string;
   releaseDate: string;
   platforms: string;
@@ -25,15 +27,22 @@ type UpcomingCardProps = {
 };
 
 export function UpcomingCard({
+  id,
   title,
   releaseDate,
   platforms,
   tone,
 }: UpcomingCardProps) {
+  const router = useRouter();
   const [year, month, day] = releaseDate.split("-").map(Number);
 
   return (
-    <View style={styles.card}>
+    <Pressable
+      onPress={() => router.push(`/game/${id}`)}
+      accessibilityRole="button"
+      accessibilityLabel={`Ver detalles de ${title}`}
+      style={styles.card}
+    >
       <View style={[styles.cover, { backgroundColor: tone }]}>
         <Text style={styles.day}>{day}</Text>
         <Text style={styles.month}>{MONTHS[month - 1]} {year}</Text>
@@ -44,7 +53,7 @@ export function UpcomingCard({
       <Text style={styles.platforms} numberOfLines={2}>
         {platforms}
       </Text>
-    </View>
+    </Pressable>
   );
 }
 

@@ -1,19 +1,28 @@
 import { Ionicons } from '@expo/vector-icons';
-import { StyleSheet, Text, View } from 'react-native';
+import { useRouter } from 'expo-router';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { GameCover } from '@/components/game-cover';
 import { Colors } from '@/constants/colors';
 
 type GameCardProps = {
+  id: string;
   title: string;
   genre: string;
   rating: number;
   tone: string;
 };
 
-export function GameCard({ title, genre, rating, tone }: GameCardProps) {
+export function GameCard({ id, title, genre, rating, tone }: GameCardProps) {
+  const router = useRouter();
+
   return (
-    <View style={styles.card}>
+    <Pressable
+      onPress={() => router.push(`/game/${id}`)}
+      accessibilityRole="button"
+      accessibilityLabel={`Ver detalles de ${title}`}
+      style={styles.card}
+    >
       <GameCover tone={tone} iconSize={36} style={styles.cover}>
         <View style={styles.rating}>
           <Ionicons
@@ -31,7 +40,7 @@ export function GameCard({ title, genre, rating, tone }: GameCardProps) {
       <Text style={styles.genre} numberOfLines={1}>
         {genre}
       </Text>
-    </View>
+    </Pressable>
   );
 }
 

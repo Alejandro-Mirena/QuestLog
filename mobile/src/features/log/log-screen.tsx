@@ -1,3 +1,4 @@
+import { useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { FlatList, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -18,6 +19,7 @@ const COLUMNS = 3;
 const GAP = 12;
 
 export function LogScreen() {
+  const router = useRouter();
   const { games, updateGameStatus } = useLibrary();
   const [status, setStatus] = useState<LibraryStatus>('playing');
   const [pickerGame, setPickerGame] = useState<LogGame | null>(null);
@@ -44,7 +46,9 @@ export function LogScreen() {
     <SafeAreaView style={styles.screen} edges={['top', 'left', 'right']}>
       <View style={[styles.header, { width: contentWidth }]}>
         <Text style={styles.title}>Mi Log</Text>
-        <Text style={styles.subtitle}>Toca un juego para elegir su estado</Text>
+        <Text style={styles.subtitle}>
+          Toca un juego para ver sus detalles · el ícono cambia su estado
+        </Text>
         <StatusTabs value={status} onChange={setStatus} />
       </View>
 
@@ -59,7 +63,8 @@ export function LogScreen() {
             tone={item.tone}
             width={tileWidth}
             statusLabel={STATUS_LABEL[item.status]}
-            onPress={() => setPickerGame(item)}
+            onOpen={() => router.push(`/game/${item.id}`)}
+            onStatusPress={() => setPickerGame(item)}
           />
         )}
         columnWrapperStyle={styles.row}

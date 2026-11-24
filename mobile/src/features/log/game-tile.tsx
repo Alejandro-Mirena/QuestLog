@@ -1,5 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text } from 'react-native';
 
 import { GameCover } from '@/components/game-cover';
 import { Colors } from '@/constants/colors';
@@ -9,7 +9,8 @@ type GameTileProps = {
   tone: string;
   width: number;
   statusLabel: string;
-  onPress: () => void;
+  onOpen: () => void;
+  onStatusPress: () => void;
 };
 
 export function GameTile({
@@ -17,19 +18,26 @@ export function GameTile({
   tone,
   width,
   statusLabel,
-  onPress,
+  onOpen,
+  onStatusPress,
 }: GameTileProps) {
   return (
     <Pressable
-      onPress={onPress}
+      onPress={onOpen}
       accessibilityRole="button"
-      accessibilityLabel={`Opciones de estado de ${title}. Actualmente ${statusLabel}.`}
+      accessibilityLabel={`Ver detalles de ${title}`}
       style={[styles.tile, { width }]}
     >
       <GameCover tone={tone} iconSize={30} style={styles.cover} />
-      <View style={styles.badge}>
+      <Pressable
+        onPress={onStatusPress}
+        hitSlop={8}
+        accessibilityRole="button"
+        accessibilityLabel={`Cambiar estado de ${title}. Actualmente ${statusLabel}.`}
+        style={styles.badge}
+      >
         <Ionicons name="ellipsis-horizontal" size={14} color={Colors.textMuted} />
-      </View>
+      </Pressable>
       <Text style={styles.title} numberOfLines={2}>
         {title}
       </Text>

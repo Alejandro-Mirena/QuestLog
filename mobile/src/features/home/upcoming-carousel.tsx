@@ -14,6 +14,7 @@ export function UpcomingCarousel() {
         keyExtractor={(game) => game.id}
         renderItem={({ item }) => (
           <UpcomingCard
+            id={item.id}
             title={item.title}
             releaseDate={item.releaseDate}
             platforms={item.platforms}
