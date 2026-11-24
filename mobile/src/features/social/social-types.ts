@@ -29,6 +29,7 @@ export type ActivityEvent = {
 export type CommunityReview = Review & {
   author: ActivityAuthor;
   likes: number;
+  gameId: string;
 };
 
 export type FriendGame = {

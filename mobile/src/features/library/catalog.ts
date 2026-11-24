@@ -1,6 +1,11 @@
 import type { LogGame } from "./library-types";
 
-type CatalogGame = Omit<LogGame, "status" | "hoursPlayed">;
+export type CatalogGame = Omit<LogGame, "status" | "hoursPlayed"> & {
+  synopsis: string;
+  creators: string[];
+  publisher: string;
+  releaseDate?: string;
+};
 
 export const CATALOG: Record<string, CatalogGame> = {
   silksong: {
@@ -11,6 +16,10 @@ export const CATALOG: Record<string, CatalogGame> = {
     genres: ["Plataformas", "Acción", "Indie", "Metroidvania"],
     platforms: ["PC", "Switch", "PlayStation 5", "Xbox Series"],
     year: 2025,
+    synopsis:
+      "Hornet, la princesa escarlata, atraviesa un reino nuevo y hostil mientras descubre secretos, domina un combate ágil y se enfrenta a un destino que amenaza a Hallownest.",
+    creators: ["Ari Gibson", "William Pellen"],
+    publisher: "Team Cherry",
   },
   "hades-2": {
     id: "hades-2",
@@ -20,6 +29,10 @@ export const CATALOG: Record<string, CatalogGame> = {
     genres: ["Acción", "RPG", "Indie", "Roguelike"],
     platforms: ["PC", "Switch", "PlayStation 5", "Xbox Series"],
     year: 2025,
+    synopsis:
+      "Melinoë usa las artes oscuras para abrirse paso por el Inframundo y desafiar a Cronos antes de que el tiempo se detenga para siempre.",
+    creators: ["Greg Kasavin", "Jen Zee"],
+    publisher: "Supergiant Games",
   },
   balatro: {
     id: "balatro",
@@ -29,6 +42,10 @@ export const CATALOG: Record<string, CatalogGame> = {
     genres: ["Estrategia", "Indie", "Roguelike"],
     platforms: ["PC", "Switch", "PlayStation 5", "Xbox Series", "Móvil"],
     year: 2024,
+    synopsis:
+      "Convierte manos de póker en combinaciones imposibles: cada carta, comodín y jefe altera las reglas y te empuja a jugar otra partida más.",
+    creators: ["LocalThunk"],
+    publisher: "Playstack",
   },
   "stardew-valley": {
     id: "stardew-valley",
@@ -38,6 +55,10 @@ export const CATALOG: Record<string, CatalogGame> = {
     genres: ["RPG", "Estrategia", "Indie"],
     platforms: ["PC", "Switch", "PlayStation 5", "Xbox Series", "Móvil"],
     year: 2016,
+    synopsis:
+      "Deja la ciudad, hereda una granja arruinada y reconstruye tu vida mientras cultivas, pescas y te ganas la confianza del pueblo.",
+    creators: ["ConcernedApe"],
+    publisher: "ConcernedApe",
   },
   "expedition-33": {
     id: "expedition-33",
@@ -47,6 +68,10 @@ export const CATALOG: Record<string, CatalogGame> = {
     genres: ["RPG", "Aventura", "RPG por turnos"],
     platforms: ["PC", "PlayStation 5", "Xbox Series"],
     year: 2025,
+    synopsis:
+      "Un grupo de expedicionarios viaja a una Francia distópica para detener a la Pintora y el ritual que borra a todos los que cumplen una edad determinada.",
+    creators: ["Guillaume Broche", "Robin Lemarié"],
+    publisher: "Kepler Interactive",
   },
   "split-fiction": {
     id: "split-fiction",
@@ -56,6 +81,10 @@ export const CATALOG: Record<string, CatalogGame> = {
     genres: ["Aventura", "Acción", "Cooperativo"],
     platforms: ["PC", "PlayStation 5", "Xbox Series"],
     year: 2025,
+    synopsis:
+      "Dos amigos con poderes opuestos cooperan, saltan entre realidades y resuelven acertijos que cambian la física del mundo a cada paso.",
+    creators: ["Josef Fares"],
+    publisher: "Electronic Arts",
   },
   "cyberpunk-2077": {
     id: "cyberpunk-2077",
@@ -65,6 +94,10 @@ export const CATALOG: Record<string, CatalogGame> = {
     genres: ["RPG", "Shooter", "Aventura"],
     platforms: ["PC", "PlayStation 5", "Xbox Series"],
     year: 2020,
+    synopsis:
+      "Como V, un mercenario de Night City, aceptas un trabajo que te conecta con un enigmático rockstar y desata decisiones con consecuencias imprevisibles.",
+    creators: ["Adam Badowski", "Mike Pondsmith"],
+    publisher: "CD Projekt",
   },
   "hollow-knight": {
     id: "hollow-knight",
@@ -74,6 +107,10 @@ export const CATALOG: Record<string, CatalogGame> = {
     genres: ["Plataformas", "Acción", "Indie", "Metroidvania"],
     platforms: ["PC", "Switch", "PlayStation 5", "Xbox Series"],
     year: 2017,
+    synopsis:
+      "Un caballero sin nombre explora las ruinas de Hallownest, aprende habilidades y se enfrenta a criaturas olvidadas en un reino sumido en el silencio.",
+    creators: ["Ari Gibson", "William Pellen"],
+    publisher: "Team Cherry",
   },
   "monster-hunter-wilds": {
     id: "monster-hunter-wilds",
@@ -83,6 +120,10 @@ export const CATALOG: Record<string, CatalogGame> = {
     genres: ["Acción", "RPG"],
     platforms: ["PC", "PlayStation 5", "Xbox Series"],
     year: 2025,
+    synopsis:
+      "Únete a una caravana en un desierto cambiante, estudia ecosistemas salvajes y caza monstruos gigantes con armas y aliados.",
+    creators: ["Yuya Tokuda"],
+    publisher: "Capcom",
   },
   "kingdom-come-2": {
     id: "kingdom-come-2",
@@ -92,6 +133,10 @@ export const CATALOG: Record<string, CatalogGame> = {
     genres: ["RPG", "Aventura"],
     platforms: ["PC", "PlayStation 5", "Xbox Series"],
     year: 2025,
+    synopsis:
+      "En la Bohemia del siglo XV, Henry sigue el rastro de los responsables de la masacre de su aldea en una aventura realista de espadas y decisiones.",
+    creators: ["Daniel Vávra"],
+    publisher: "Deep Silver",
   },
   "persona-5-royal": {
     id: "persona-5-royal",
@@ -101,6 +146,10 @@ export const CATALOG: Record<string, CatalogGame> = {
     genres: ["RPG", "Aventura"],
     platforms: ["PC", "Switch", "PlayStation 5", "Xbox Series"],
     year: 2019,
+    synopsis:
+      "Un estudiante transferido descubre un mundo entre sueños, forma los Phantom Thieves y cambia el corazón de quienes abusan del poder.",
+    creators: ["Katsura Hashino"],
+    publisher: "Atlus",
   },
   "metaphor-refantazio": {
     id: "metaphor-refantazio",
@@ -110,6 +159,10 @@ export const CATALOG: Record<string, CatalogGame> = {
     genres: ["RPG", "Aventura"],
     platforms: ["PC", "PlayStation 5", "Xbox Series"],
     year: 2024,
+    synopsis:
+      "En un reino acechado por una maldición, un joven sin nombre se une a una cruzada mágica y compite por el trono mientras todos sueñan con un futuro mejor.",
+    creators: ["Katsura Hashino"],
+    publisher: "Sega",
   },
   nightreign: {
     id: "nightreign",
@@ -119,6 +172,10 @@ export const CATALOG: Record<string, CatalogGame> = {
     genres: ["Acción", "RPG"],
     platforms: ["PC", "PlayStation 5", "Xbox Series"],
     year: 2025,
+    synopsis:
+      "Tres cazadores se lanzan a una expedición cooperativa contra jefes colosales en una versión más rápida y caótica del mundo de Elden Ring.",
+    creators: ["Junya Ishizaki"],
+    publisher: "Bandai Namco",
   },
   "dark-souls-3": {
     id: "dark-souls-3",
@@ -128,6 +185,10 @@ export const CATALOG: Record<string, CatalogGame> = {
     genres: ["Acción", "RPG"],
     platforms: ["PC", "PlayStation 5", "Xbox Series"],
     year: 2016,
+    synopsis:
+      "El último reino de fuego se apaga. Como caballero sin nombre, recorres ruinas, dominas el combate exigente y decides si la llama debe renacer.",
+    creators: ["Hidetaka Miyazaki"],
+    publisher: "Bandai Namco",
   },
   anthem: {
     id: "anthem",
@@ -137,5 +198,160 @@ export const CATALOG: Record<string, CatalogGame> = {
     genres: ["Shooter", "Acción"],
     platforms: ["PC", "PlayStation 5", "Xbox Series"],
     year: 2019,
+    synopsis:
+      "Como Freelancer, exploras un mundo abierto volador, pruebas exosuits y ayudas a los humanos a sobrevivir frente a una amenaza de antimateria.",
+    creators: ["Casey Hudson"],
+    publisher: "Electronic Arts",
+  },
+  "gta-6": {
+    id: "gta-6",
+    title: "Grand Theft Auto VI",
+    tone: "#2A2233",
+    studio: "Rockstar Games",
+    genres: ["Acción", "Aventura"],
+    platforms: ["PlayStation 5", "Xbox Series"],
+    year: 2026,
+    synopsis:
+      "Vice City vuelve a brillar con una historia de dos protagonistas, atracos, lealtades rotas y un mundo abierto que satiriza la vida moderna.",
+    creators: ["Rockstar Games"],
+    publisher: "Rockstar Games",
+    releaseDate: "2026-11-19",
+  },
+  "gothic-3-classic": {
+    id: "gothic-3-classic",
+    title: "Gothic III Classic",
+    tone: "#31291C",
+    studio: "Piranha Bytes",
+    genres: ["RPG", "Aventura"],
+    platforms: ["PlayStation 5", "Xbox Series", "Switch 2"],
+    year: 2026,
+    synopsis:
+      "Un reino medieval se desgarra por una guerra y el héroe debe elegir bando, sobrevivir a la magia y desvelar la verdad detrás del conflicto.",
+    creators: ["Piranha Bytes"],
+    publisher: "THQ Nordic",
+    releaseDate: "2026-11-24",
+  },
+  hela: {
+    id: "hela",
+    title: "Hela: Of Mice & Magic",
+    tone: "#1D2C24",
+    studio: "Estudio por anunciar",
+    genres: ["Aventura", "Indie"],
+    platforms: ["PlayStation 5", "Xbox Series", "Switch 2", "PC"],
+    year: 2026,
+    synopsis:
+      "Una heroína pequeña con magia poderosa recorre un mundo de cuento, resuelve acertijos y derrota criaturas enormes con hechizos ingeniosos.",
+    creators: ["Por anunciar"],
+    publisher: "Por anunciar",
+    releaseDate: "2026-12-01",
+  },
+  "rayman-legends-retold": {
+    id: "rayman-legends-retold",
+    title: "Rayman Legends Retold",
+    tone: "#123038",
+    studio: "Ubisoft Montpellier",
+    genres: ["Plataformas", "Cooperativo"],
+    platforms: ["PlayStation 5", "Xbox Series", "Switch 2", "PC"],
+    year: 2026,
+    synopsis:
+      "Rayman y sus amigos regresan a los 40 musicales, corretean por plataformas coloridas y convierten cada nivel en una fiesta de ritmo y cooperación.",
+    creators: ["Ubisoft Montpellier"],
+    publisher: "Ubisoft",
+    releaseDate: "2026-12-03",
+  },
+  "dragon-quest-monsters": {
+    id: "dragon-quest-monsters",
+    title: "Dragon Quest Monsters: The Withered World",
+    tone: "#1B2A36",
+    studio: "Square Enix",
+    genres: ["RPG", "Estrategia"],
+    platforms: ["PlayStation 5", "Switch 2", "Switch"],
+    year: 2026,
+    synopsis:
+      "Recorres un mundo de monstruos, reclutas compañeros, los entrenas y construyes un equipo capaz de enfrentar al Rey Withered.",
+    creators: ["Square Enix"],
+    publisher: "Square Enix",
+    releaseDate: "2026-12-03",
+  },
+  "dawn-of-war-4": {
+    id: "dawn-of-war-4",
+    title: "Warhammer 40,000: Dawn of War IV",
+    tone: "#3A1F22",
+    studio: "King Art Games",
+    genres: ["Estrategia", "Acción"],
+    platforms: ["PC"],
+    year: 2026,
+    synopsis:
+      "Comandas a los Astartes en una guerra total, construyes bases, convocas refuerzos y defiendes el imperio en un campo de batalla que cambia con cada decisión.",
+    creators: ["King Art Games"],
+    publisher: "Deep Silver",
+    releaseDate: "2026-12-03",
+  },
+  "professor-layton": {
+    id: "professor-layton",
+    title: "Professor Layton and the New World of Steam",
+    tone: "#152F35",
+    studio: "Level-5",
+    genres: ["Aventura", "Puzzle"],
+    platforms: ["PlayStation 5", "Switch 2", "Switch", "PC"],
+    year: 2026,
+    synopsis:
+      "El profesor Layton y su ayudante viajan en globo a una ciudad de vapor, donde cada acertijo esconde una pista de un misterio más grande.",
+    creators: ["Level-5"],
+    publisher: "Level-5",
+    releaseDate: "2026-12-10",
+  },
+  "path-of-exile-2": {
+    id: "path-of-exile-2",
+    title: "Path of Exile 2",
+    tone: "#26223A",
+    studio: "Grinding Gear Games",
+    genres: ["RPG", "Acción"],
+    platforms: ["PlayStation 5", "Xbox Series", "PC"],
+    year: 2026,
+    synopsis:
+      "Exploras un Wraeclast transformado, forjas builds con árboles de habilidades enormes y te enfrentas a un nuevo ciclo de maldiciones.",
+    creators: ["Grinding Gear Games"],
+    publisher: "Grinding Gear Games",
+    releaseDate: "2026-12-11",
+  },
+  "elden-ring": {
+    id: "elden-ring",
+    title: "Elden Ring",
+    tone: "#26223A",
+    studio: "FromSoftware",
+    genres: ["Acción", "RPG"],
+    platforms: ["PC", "PlayStation 5", "Xbox Series"],
+    year: 2022,
+    synopsis:
+      "En la Tierra Intermedia exploras un mundo abierto lleno de ruinas, dioses caídos y jefes implacables mientras buscas convertirte en Elden Lord.",
+    creators: ["Hidetaka Miyazaki", "George R. R. Martin"],
+    publisher: "Bandai Namco",
+  },
+  cuphead: {
+    id: "cuphead",
+    title: "Cuphead",
+    tone: "#3A1F22",
+    studio: "Studio MDHR",
+    genres: ["Plataformas", "Acción", "Indie"],
+    platforms: ["PC", "Switch", "PlayStation 5", "Xbox Series"],
+    year: 2017,
+    synopsis:
+      "Con arte dibujado a mano y música jazz, atraviesas plataformas y jefes endiabladamente difíciles para salvar el contrato del Diablo.",
+    creators: ["Chad Moldenhauer", "Jared Moldenhauer"],
+    publisher: "Studio MDHR",
+  },
+  celeste: {
+    id: "celeste",
+    title: "Celeste",
+    tone: "#2A2233",
+    studio: "Maddy Makes Games",
+    genres: ["Plataformas", "Indie"],
+    platforms: ["PC", "Switch", "PlayStation 5", "Xbox Series"],
+    year: 2018,
+    synopsis:
+      "Madeline sube una montaña píxel a píxel, esquiva peligros y se enfrenta a sus dudas en un plataformas corto y muy exigente.",
+    creators: ["Maddy Thorson"],
+    publisher: "Extremely OK Games",
   },
 };

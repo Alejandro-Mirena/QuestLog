@@ -1,5 +1,6 @@
 import { Colors } from "@/constants/colors";
 import { CURRENT_USER } from "@/constants/user";
+import { CATALOG } from "@/features/library/catalog";
 import type {
   LibraryStatus,
   LogGame,
@@ -92,85 +93,68 @@ const COMMUNITY_EVENTS: ActivityEvent[] = [
 export const COMMUNITY_REVIEWS: CommunityReview[] = [
   {
     id: "community-silksong",
+    gameId: "silksong",
     author: ANA,
-    game: "Hollow Knight: Silksong",
+    game: CATALOG.silksong.title,
     rating: 5,
     minutesAgo: 4 * HOUR,
     text: "El combate es rapidísimo y el mapa por fin respeta tu tiempo. Mejoró todo lo bueno del original.",
-    tone: "#123038",
+    tone: CATALOG.silksong.tone,
     likes: 12,
   },
   {
     id: "community-expedition",
+    gameId: "expedition-33",
     author: MARCOS,
-    game: "Clair Obscur: Expedition 33",
+    game: CATALOG["expedition-33"].title,
     rating: 4,
     minutesAgo: DAY,
     text: "Un sistema de turnos con esquivas y paradas. Cada personaje aporta algo distinto al equipo.",
-    tone: "#1B2A36",
+    tone: CATALOG["expedition-33"].tone,
     likes: 8,
   },
   {
     id: "community-hades",
+    gameId: "hades-2",
     author: LUCIA,
-    game: "Hades II",
+    game: CATALOG["hades-2"].title,
     rating: 5,
     minutesAgo: 3 * DAY,
     text: "La nueva protagonista tiene un ritmo propio y la música vuelve a estar a la altura del mito.",
-    tone: "#2A2233",
+    tone: CATALOG["hades-2"].tone,
     likes: 5,
   },
 ];
 
+function makeRecommendation(
+  id: string,
+  author: ActivityAuthor,
+  note: string
+): Recommendation {
+  return {
+    id: `rec-${id}`,
+    author,
+    game: { ...CATALOG[id], status: "backlog", hoursPlayed: 0 },
+    note,
+  };
+}
+
 export const RECOMMENDATIONS: Recommendation[] = [
-  {
-    id: "rec-elden-ring",
-    author: MARCOS,
-    game: {
-      id: "elden-ring",
-      title: "Elden Ring",
-      status: "backlog",
-      tone: "#26223A",
-      hoursPlayed: 0,
-      studio: "FromSoftware",
-      genres: ["Acción", "RPG"],
-      platforms: ["PC", "PlayStation 5", "Xbox Series"],
-      year: 2022,
-    },
-    note: "Si te gustaron los jefes de Nightreign, este es el lugar donde empezó todo.",
-  },
-  {
-    id: "rec-cuphead",
-    author: ANA,
-    game: {
-      id: "cuphead",
-      title: "Cuphead",
-      status: "backlog",
-      tone: "#3A1F22",
-      hoursPlayed: 0,
-      studio: "Studio MDHR",
-      genres: ["Plataformas", "Acción", "Indie"],
-      platforms: ["PC", "Switch", "PlayStation 5", "Xbox Series"],
-      year: 2017,
-    },
-    note: "Duro, precioso y con una banda sonora que no se te quita de la cabeza.",
-  },
-  {
-    id: "rec-celeste",
-    author: LUCIA,
-    game: {
-      id: "celeste",
-      title: "Celeste",
-      status: "backlog",
-      tone: "#2A2233",
-      hoursPlayed: 0,
-      studio: "Maddy Makes Games",
-      genres: ["Plataformas", "Indie"],
-      platforms: ["PC", "Switch", "PlayStation 5", "Xbox Series"],
-      year: 2018,
-    },
-    note: "Cada vez que muero aprendo algo. Es corto y deja huella.",
-  },
+  makeRecommendation(
+    "elden-ring",
+    MARCOS,
+    "Si te gustaron los jefes de Nightreign, este es el lugar donde empezó todo."
+  ),
+  makeRecommendation(
+    "cuphead",
+    ANA,
+    "Duro, precioso y con una banda sonora que no se te quita de la cabeza."
+  ),
+  makeRecommendation(
+    "celeste",
+    LUCIA,
+    "Cada vez que muero aprendo algo. Es corto y deja huella."
+  ),
 ];
 
 function game(title: string, status: LibraryStatus): FriendGame {
