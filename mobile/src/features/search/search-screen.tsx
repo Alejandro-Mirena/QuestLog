@@ -8,6 +8,7 @@ import {
   contentWidth as getContentWidth,
   HORIZONTAL_PADDING,
 } from "@/constants/layout";
+import { CATALOG } from "@/features/library/catalog";
 import { useLibrary } from "@/features/library/library-context";
 import { normalizeText } from "@/lib/normalize-text";
 
@@ -24,9 +25,15 @@ import { BEFORE_YEAR_LABEL, BEFORE_YEAR_LIMIT, buildFilterOptions } from "./sear
 
 const WARNING_DURATION = 3000;
 
+const CATALOG_GAMES = Object.values(CATALOG);
+
 export function SearchScreen() {
   const { width } = useWindowDimensions();
   const { games } = useLibrary();
+  const libraryIds = useMemo(
+    () => new Set(games.map((game) => game.id)),
+    [games]
+  );
 
   const [query, setQuery] = useState("");
   const [genreFilters, setGenreFilters] = useState<string[]>([]);
@@ -38,8 +45,8 @@ export function SearchScreen() {
   } | null>(null);
 
   const { genres, platforms, years } = useMemo(
-    () => buildFilterOptions(games),
-    [games]
+    () => buildFilterOptions(CATALOG_GAMES),
+    []
   );
 
   useEffect(() => {
@@ -62,12 +69,13 @@ export function SearchScreen() {
     const term = normalizeText(query.trim());
     const year = yearFilters[0];
 
-    return games.filter((game) => {
+    return CATALOG_GAMES.filter((game) => {
       if (term !== "") {
         const matchesTitle = normalizeText(game.title).includes(term);
         const matchesStudio = normalizeText(game.studio).includes(term);
+        const matchesId = normalizeText(game.id).includes(term);
 
-        if (!matchesTitle && !matchesStudio) {
+        if (!matchesTitle && !matchesStudio && !matchesId) {
           return false;
         }
       }
@@ -99,7 +107,7 @@ export function SearchScreen() {
 
       return true;
     });
-  }, [games, query, genreFilters, platformFilters, yearFilters]);
+  }, [query, genreFilters, platformFilters, yearFilters]);
 
   function showLimit(max: number) {
     setLimitWarning((current) => ({
@@ -194,7 +202,11 @@ export function SearchScreen() {
         ) : (
           <View style={styles.results}>
             {results.map((game) => (
-              <ResultRow key={game.id} game={game} />
+              <ResultRow
+                key={game.id}
+                game={game}
+                inLog={libraryIds.has(game.id)}
+              />
             ))}
           </View>
         )}

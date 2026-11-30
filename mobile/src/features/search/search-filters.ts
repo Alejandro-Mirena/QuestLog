@@ -1,4 +1,4 @@
-import type { LogGame } from "@/features/library/library-types";
+import type { CatalogGame } from "@/features/library/catalog";
 
 export const BEFORE_YEAR_LABEL = "Antes";
 export const BEFORE_YEAR_LIMIT = 2023;
@@ -9,7 +9,7 @@ export type FilterOptions = {
   years: string[];
 };
 
-export function buildFilterOptions(games: LogGame[]): FilterOptions {
+export function buildFilterOptions(games: CatalogGame[]): FilterOptions {
   const genres = new Set<string>();
   const platforms = new Set<string>();
   const years = new Set<number>();

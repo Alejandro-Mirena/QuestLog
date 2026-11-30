@@ -3,20 +3,21 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { GameCover } from "@/components/game-cover";
 import { Colors } from "@/constants/colors";
-import type { LogGame } from "@/features/library/library-types";
+import type { CatalogGame } from "@/features/library/catalog";
 
 type ResultRowProps = {
-  game: LogGame;
+  game: CatalogGame;
+  inLog: boolean;
 };
 
-export function ResultRow({ game }: ResultRowProps) {
+export function ResultRow({ game, inLog }: ResultRowProps) {
   const router = useRouter();
 
   return (
     <Pressable
       onPress={() => router.push(`/game/${game.id}`)}
       accessibilityRole="button"
-      accessibilityLabel={`Ver detalles de ${game.title}`}
+      accessibilityLabel={`Ver detalles de ${game.title}${inLog ? ", en tu log" : ""}`}
       style={styles.row}
     >
       <GameCover
@@ -27,9 +28,16 @@ export function ResultRow({ game }: ResultRowProps) {
       />
 
       <View style={styles.info}>
-        <Text style={styles.title} numberOfLines={1}>
-          {game.title}
-        </Text>
+        <View style={styles.titleRow}>
+          <Text style={styles.title} numberOfLines={1}>
+            {game.title}
+          </Text>
+          {inLog && (
+            <View style={styles.badge}>
+              <Text style={styles.badgeText}>En tu log</Text>
+            </View>
+          )}
+        </View>
         <Text style={styles.meta} numberOfLines={1}>
           {game.studio} · {game.year}
         </Text>
@@ -61,10 +69,27 @@ const styles = StyleSheet.create({
     flex: 1,
     gap: 2,
   },
+  titleRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+  },
   title: {
+    flexShrink: 1,
     color: Colors.text,
     fontSize: 14,
     fontWeight: "600",
+  },
+  badge: {
+    backgroundColor: `${Colors.primary}1F`,
+    borderRadius: 999,
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+  },
+  badgeText: {
+    color: Colors.primary,
+    fontSize: 9,
+    fontWeight: "700",
   },
   meta: {
     color: Colors.textMuted,
