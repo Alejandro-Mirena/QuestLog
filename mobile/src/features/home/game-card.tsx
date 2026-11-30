@@ -9,7 +9,7 @@ type GameCardProps = {
   id: string;
   title: string;
   genre: string;
-  rating: number;
+  rating: number | null;
   tone: string;
 };
 
@@ -24,15 +24,17 @@ export function GameCard({ id, title, genre, rating, tone }: GameCardProps) {
       style={styles.card}
     >
       <GameCover tone={tone} iconSize={36} style={styles.cover}>
-        <View style={styles.rating}>
-          <Ionicons
-            name="star"
-            size={11}
-            color={Colors.rating}
-            accessible={false}
-          />
-          <Text style={styles.ratingText}>{rating.toFixed(1)}</Text>
-        </View>
+        {rating !== null && (
+          <View style={styles.rating}>
+            <Ionicons
+              name="star"
+              size={11}
+              color={Colors.rating}
+              accessible={false}
+            />
+            <Text style={styles.ratingText}>{rating.toFixed(1)}</Text>
+          </View>
+        )}
       </GameCover>
       <Text style={styles.title} numberOfLines={1}>
         {title}

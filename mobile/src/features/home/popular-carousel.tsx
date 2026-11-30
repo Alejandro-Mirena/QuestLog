@@ -1,16 +1,21 @@
+import { useMemo } from 'react';
 import { FlatList, StyleSheet, Text, View } from 'react-native';
 
 import { Colors } from '@/constants/colors';
+import { useLibrary } from '@/features/library/library-context';
 
 import { GameCard } from './game-card';
-import { POPULAR_GAMES } from './popular-games';
+import { buildPopularGames } from './popular-games';
 
 export function PopularCarousel() {
+  const { reviews } = useLibrary();
+  const popularGames = useMemo(() => buildPopularGames(reviews), [reviews]);
+
   return (
     <View style={styles.section}>
       <Text style={styles.title}>Populares</Text>
       <FlatList
-        data={POPULAR_GAMES}
+        data={popularGames}
         keyExtractor={(game) => game.id}
         renderItem={({ item }) => (
           <GameCard
