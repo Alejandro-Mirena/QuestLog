@@ -51,7 +51,7 @@ function Chip({ label, highlight = false }: { label: string; highlight?: boolean
 
 export function GameDetailScreen({ id }: GameDetailScreenProps) {
   const router = useRouter();
-  const { games, reviews } = useLibrary();
+  const { games, reviews, addGame } = useLibrary();
   const { width } = useWindowDimensions();
   const contentWidth = getContentWidth(width);
 
@@ -59,6 +59,15 @@ export function GameDetailScreen({ id }: GameDetailScreenProps) {
   const gameReviews = useMemo(() => buildGameReviews(id, reviews), [id, reviews]);
   const rating = useMemo(() => averageRating(gameReviews), [gameReviews]);
   const libraryGame = games.find((item) => item.id === id);
+
+  function handleBack() {
+    if (router.canGoBack()) {
+      router.back();
+      return;
+    }
+
+    router.replace("/");
+  }
 
   if (!game) {
     return (
@@ -75,7 +84,7 @@ export function GameDetailScreen({ id }: GameDetailScreenProps) {
             No hay detalles guardados para este identificador.
           </Text>
           <Pressable
-            onPress={() => router.back()}
+            onPress={handleBack}
             hitSlop={10}
             accessibilityRole="button"
             style={styles.notFoundAction}
@@ -87,6 +96,20 @@ export function GameDetailScreen({ id }: GameDetailScreenProps) {
     );
   }
 
+  function handleAdd() {
+    addGame({
+      id: game.id,
+      title: game.title,
+      status: "backlog",
+      tone: game.tone,
+      hoursPlayed: 0,
+      studio: game.studio,
+      genres: game.genres,
+      platforms: game.platforms,
+      year: game.year,
+    });
+  }
+
   return (
     <SafeAreaView style={styles.screen} edges={["top", "left", "right"]}>
       <ScrollView
@@ -96,7 +119,7 @@ export function GameDetailScreen({ id }: GameDetailScreenProps) {
         <View style={[styles.content, { width: contentWidth }]}>
           <View style={styles.topBar}>
             <Pressable
-              onPress={() => router.back()}
+              onPress={handleBack}
               hitSlop={10}
               accessibilityRole="button"
               accessibilityLabel="Volver"
@@ -143,6 +166,37 @@ export function GameDetailScreen({ id }: GameDetailScreenProps) {
               )}
             </View>
           </View>
+
+          <Pressable
+            onPress={libraryGame ? undefined : handleAdd}
+            disabled={libraryGame !== undefined}
+            accessibilityRole="button"
+            accessibilityLabel={
+              libraryGame
+                ? `${game.title} ya está en tu log`
+                : `Añadir ${game.title} a Mi Log`
+            }
+            accessibilityState={{ disabled: libraryGame !== undefined }}
+            style={[
+              styles.action,
+              libraryGame ? styles.actionAdded : styles.actionAdd,
+            ]}
+          >
+            <Ionicons
+              name={libraryGame ? "checkmark" : "add"}
+              size={15}
+              color={libraryGame ? Colors.primary : Colors.background}
+              accessible={false}
+            />
+            <Text
+              style={[
+                styles.actionText,
+                libraryGame ? styles.actionTextAdded : styles.actionTextAdd,
+              ]}
+            >
+              {libraryGame ? "En tu log" : "Añadir a Mi Log"}
+            </Text>
+          </Pressable>
 
           <View style={styles.chipRow}>
             {game.genres.map((genre) => (
@@ -301,6 +355,32 @@ const styles = StyleSheet.create({
     color: Colors.primary,
     fontSize: 11,
     fontWeight: "700",
+  },
+  action: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+    borderRadius: 12,
+    paddingVertical: 13,
+  },
+  actionAdd: {
+    backgroundColor: Colors.primary,
+  },
+  actionAdded: {
+    backgroundColor: `${Colors.primary}1F`,
+    borderWidth: 1,
+    borderColor: Colors.primary,
+  },
+  actionText: {
+    fontSize: 14,
+    fontWeight: "700",
+  },
+  actionTextAdd: {
+    color: Colors.background,
+  },
+  actionTextAdded: {
+    color: Colors.primary,
   },
   chipRow: {
     flexDirection: "row",
