@@ -13,6 +13,7 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { GameCover } from "@/components/game-cover";
+import { RatingInput } from "@/components/rating-input";
 import { StarRating } from "@/components/star-rating";
 import { Colors } from "@/constants/colors";
 import {
@@ -51,13 +52,17 @@ function Chip({ label, highlight = false }: { label: string; highlight?: boolean
 
 export function GameDetailScreen({ id }: GameDetailScreenProps) {
   const router = useRouter();
-  const { games, reviews, addGame } = useLibrary();
+  const { games, reviews, addGame, rateGame } = useLibrary();
   const { width } = useWindowDimensions();
   const contentWidth = getContentWidth(width);
 
   const game = CATALOG[id];
   const gameReviews = useMemo(() => buildGameReviews(id, reviews), [id, reviews]);
   const rating = useMemo(() => averageRating(gameReviews), [gameReviews]);
+  const ownRating = useMemo(
+    () => reviews.find((review) => review.id === id)?.rating ?? 0,
+    [id, reviews]
+  );
   const libraryGame = games.find((item) => item.id === id);
 
   function handleBack() {
@@ -197,6 +202,22 @@ export function GameDetailScreen({ id }: GameDetailScreenProps) {
               {libraryGame ? "En tu log" : "Añadir a Mi Log"}
             </Text>
           </Pressable>
+
+          <View style={styles.rateCard}>
+            <View style={styles.rateHeader}>
+              <Text style={styles.rateTitle}>Tu nota</Text>
+              <Text style={styles.rateValue}>
+                {ownRating === 0 ? "Sin puntuar" : `${ownRating} de 5`}
+              </Text>
+            </View>
+            <RatingInput
+              value={ownRating}
+              onChange={(value) => rateGame(game.id, value)}
+            />
+            <Text style={styles.rateHint}>
+              Tu nota se suma al promedio del juego.
+            </Text>
+          </View>
 
           <View style={styles.chipRow}>
             {game.genres.map((genre) => (
@@ -381,6 +402,34 @@ const styles = StyleSheet.create({
   },
   actionTextAdded: {
     color: Colors.primary,
+  },
+  rateCard: {
+    backgroundColor: Colors.card,
+    borderWidth: 1,
+    borderColor: Colors.border,
+    borderRadius: 14,
+    padding: 14,
+    gap: 8,
+  },
+  rateHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 12,
+  },
+  rateTitle: {
+    color: Colors.text,
+    fontSize: 14,
+    fontWeight: "600",
+  },
+  rateValue: {
+    color: Colors.textMuted,
+    fontSize: 12,
+    fontWeight: "600",
+  },
+  rateHint: {
+    color: Colors.textMuted,
+    fontSize: 11,
   },
   chipRow: {
     flexDirection: "row",

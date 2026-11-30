@@ -3,6 +3,9 @@ export const DAY = 24 * HOUR;
 export const WEEK = 7 * DAY;
 
 export function formatRelativeTime(minutes: number): string {
+  if (minutes <= 0) {
+    return "Ahora";
+  }
   if (minutes < HOUR) {
     return `Hace ${minutes} min`;
   }

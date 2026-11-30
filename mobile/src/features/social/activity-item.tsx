@@ -109,7 +109,7 @@ export function ActivityItem({ event }: ActivityItemProps) {
         </View>
       </View>
 
-      {event.quote !== undefined && (
+      {event.quote !== undefined && event.quote !== "" && (
         <Text style={styles.quote}>{`"${event.quote}"`}</Text>
       )}
     </View>

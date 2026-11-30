@@ -161,7 +161,7 @@ export function ReviewCard({
 
       <StarRating rating={review.rating} />
 
-      <Text style={styles.text}>{review.text}</Text>
+      {review.text !== "" && <Text style={styles.text}>{review.text}</Text>}
 
       {likes !== undefined && onLike !== undefined && (
         <LikeButton likes={likes} liked={liked} onLike={onLike} />
