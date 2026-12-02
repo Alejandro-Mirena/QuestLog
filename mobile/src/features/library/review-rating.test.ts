@@ -24,6 +24,15 @@ describe("setGameRating", () => {
     expect(ownReviews[0].rating).toBe(3);
   });
 
+  it("edita una nota recién creada sin duplicarla", () => {
+    const created = setGameRating(INITIAL_REVIEWS, "nightreign", 4);
+    const edited = setGameRating(created, "nightreign", 2);
+    const ownReviews = edited.filter((item) => item.id === "nightreign");
+
+    expect(ownReviews).toHaveLength(1);
+    expect(ownReviews[0].rating).toBe(2);
+  });
+
   it("ignora ids desconocidos y notas fuera de rango", () => {
     expect(setGameRating(INITIAL_REVIEWS, "no-existe", 4)).toBe(INITIAL_REVIEWS);
     expect(setGameRating(INITIAL_REVIEWS, "silksong", 6)).toBe(INITIAL_REVIEWS);

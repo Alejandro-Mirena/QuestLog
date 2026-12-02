@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import {
   ScrollView,
   StyleSheet,
@@ -8,6 +8,7 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
+import { RatingEditor } from "@/components/rating-editor";
 import { Colors } from "@/constants/colors";
 import {
   contentWidth as getContentWidth,
@@ -16,6 +17,7 @@ import {
 import { CURRENT_USER } from "@/constants/user";
 import { useLibrary } from "@/features/library/library-context";
 import { computeLibraryStats } from "@/features/library/library-stats";
+import type { Review } from "@/features/library/library-types";
 
 import { buildProfileStats } from "./profile-data";
 import { ProfileHeader } from "./profile-header";
@@ -25,7 +27,9 @@ import { StatsGrid } from "./stats-grid";
 
 export function ProfileScreen() {
   const { width } = useWindowDimensions();
-  const { games, reviews } = useLibrary();
+  const { games, reviews, rateGame } = useLibrary();
+
+  const [editingReview, setEditingReview] = useState<Review | null>(null);
 
   const stats = useMemo(
     () => buildProfileStats(computeLibraryStats(games, reviews)),
@@ -65,7 +69,11 @@ export function ProfileScreen() {
           <Text style={styles.sectionTitle}>Reseñas recientes</Text>
           <View style={styles.reviews}>
             {recentReviews.map((review) => (
-              <ReviewCard key={review.id} review={review} />
+              <ReviewCard
+                key={review.id}
+                review={review}
+                onEdit={() => setEditingReview(review)}
+              />
             ))}
           </View>
         </View>
@@ -75,6 +83,12 @@ export function ProfileScreen() {
           <SettingsSection />
         </View>
       </ScrollView>
+
+      <RatingEditor
+        review={editingReview}
+        onSave={rateGame}
+        onClose={() => setEditingReview(null)}
+      />
     </SafeAreaView>
   );
 }

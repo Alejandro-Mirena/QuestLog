@@ -21,6 +21,7 @@ type ReviewCardProps = {
   likes?: number;
   liked?: boolean;
   onLike?: () => void;
+  onEdit?: () => void;
 };
 
 type LikeButtonProps = {
@@ -136,6 +137,7 @@ export function ReviewCard({
   likes,
   liked = false,
   onLike,
+  onEdit,
 }: ReviewCardProps) {
   return (
     <View style={styles.card}>
@@ -159,7 +161,26 @@ export function ReviewCard({
         </View>
       </View>
 
-      <StarRating rating={review.rating} />
+      <View style={styles.ratingRow}>
+        <StarRating rating={review.rating} />
+        {onEdit && (
+          <Pressable
+            onPress={onEdit}
+            hitSlop={8}
+            accessibilityRole="button"
+            accessibilityLabel={`Editar tu nota de ${review.game}`}
+            style={styles.edit}
+          >
+            <Ionicons
+              name="pencil"
+              size={12}
+              color={Colors.primary}
+              accessible={false}
+            />
+            <Text style={styles.editText}>Editar</Text>
+          </Pressable>
+        )}
+      </View>
 
       {review.text !== "" && <Text style={styles.text}>{review.text}</Text>}
 
@@ -201,6 +222,23 @@ const styles = StyleSheet.create({
   date: {
     color: Colors.textMuted,
     fontSize: 11,
+  },
+  ratingRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 10,
+  },
+  edit: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    paddingVertical: 2,
+  },
+  editText: {
+    color: Colors.primary,
+    fontSize: 11,
+    fontWeight: "700",
   },
   text: {
     color: Colors.textMuted,

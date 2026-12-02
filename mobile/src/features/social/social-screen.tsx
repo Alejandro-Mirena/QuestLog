@@ -8,13 +8,14 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
+import { RatingEditor } from "@/components/rating-editor";
 import { Colors } from "@/constants/colors";
 import {
   contentWidth as getContentWidth,
   HORIZONTAL_PADDING,
 } from "@/constants/layout";
 import { useLibrary } from "@/features/library/library-context";
-import type { LogGame } from "@/features/library/library-types";
+import type { LogGame, Review } from "@/features/library/library-types";
 import { ReviewCard } from "@/features/profile/review-card";
 import { useViewPreferences } from "@/features/profile/view-preferences";
 
@@ -22,6 +23,7 @@ import { ActivityItem } from "./activity-item";
 import { FriendCard } from "./friend-card";
 import { RecommendationCard } from "./recommendation-card";
 import {
+  ALEX,
   buildActivityFeed,
   buildFriendSummaries,
   COMMUNITY_REVIEWS,
@@ -32,12 +34,13 @@ import type { SocialTab } from "./social-types";
 
 export function SocialScreen() {
   const { width } = useWindowDimensions();
-  const { games, reviews, addGame } = useLibrary();
+  const { games, reviews, addGame, rateGame } = useLibrary();
   const { showExampleActivity, showFriends } = useViewPreferences();
 
   const [tab, setTab] = useState<SocialTab>("activity");
   const [likedReviews, setLikedReviews] = useState<string[]>([]);
   const [following, setFollowing] = useState<string[]>(["ana"]);
+  const [editingReview, setEditingReview] = useState<Review | null>(null);
 
   const events = useMemo(
     () => buildActivityFeed(games, reviews),
@@ -117,6 +120,22 @@ export function SocialScreen() {
 
         {tab === "reviews" && (
           <View style={styles.section}>
+            {reviews.length > 0 && (
+              <>
+                <Text style={styles.sectionTitle}>Tus reseñas</Text>
+                <View style={styles.feed}>
+                  {reviews.map((review) => (
+                    <ReviewCard
+                      key={review.id}
+                      review={review}
+                      author={ALEX}
+                      onEdit={() => setEditingReview(review)}
+                    />
+                  ))}
+                </View>
+              </>
+            )}
+
             <Text style={styles.sectionTitle}>Reseñas de la comunidad</Text>
             <View style={styles.feed}>
               {COMMUNITY_REVIEWS.map((review) => {
@@ -169,6 +188,12 @@ export function SocialScreen() {
           </View>
         )}
       </ScrollView>
+
+      <RatingEditor
+        review={editingReview}
+        onSave={rateGame}
+        onClose={() => setEditingReview(null)}
+      />
     </SafeAreaView>
   );
 }
