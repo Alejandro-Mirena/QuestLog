@@ -24,6 +24,7 @@ export type ActivityEvent = {
   rating?: number;
   hours?: number;
   quote?: string;
+  reviewId?: string;
 };
 
 export type CommunityReview = Review & {

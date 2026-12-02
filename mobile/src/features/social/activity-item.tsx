@@ -1,5 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
-import { StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { GameCover } from "@/components/game-cover";
 import { StarRating } from "@/components/star-rating";
@@ -46,9 +46,10 @@ const ACTIONS: Record<ActivityType, ActionStyle> = {
 
 type ActivityItemProps = {
   event: ActivityEvent;
+  onEdit?: () => void;
 };
 
-export function ActivityItem({ event }: ActivityItemProps) {
+export function ActivityItem({ event, onEdit }: ActivityItemProps) {
   const action = ACTIONS[event.type];
   const isOwn = event.author.handle === CURRENT_USER.handle;
   const rating = event.rating;
@@ -111,6 +112,24 @@ export function ActivityItem({ event }: ActivityItemProps) {
 
       {event.quote !== undefined && event.quote !== "" && (
         <Text style={styles.quote}>{`"${event.quote}"`}</Text>
+      )}
+
+      {onEdit && (
+        <Pressable
+          onPress={onEdit}
+          hitSlop={8}
+          accessibilityRole="button"
+          accessibilityLabel={`Editar tu reseña de ${event.game}`}
+          style={styles.edit}
+        >
+          <Ionicons
+            name="pencil"
+            size={12}
+            color={Colors.primary}
+            accessible={false}
+          />
+          <Text style={styles.editText}>Editar</Text>
+        </Pressable>
       )}
     </View>
   );
@@ -199,5 +218,17 @@ const styles = StyleSheet.create({
     borderLeftWidth: 2,
     borderLeftColor: Colors.border,
     paddingLeft: 10,
+  },
+  edit: {
+    alignSelf: "flex-end",
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    paddingVertical: 2,
+  },
+  editText: {
+    color: Colors.primary,
+    fontSize: 11,
+    fontWeight: "700",
   },
 });

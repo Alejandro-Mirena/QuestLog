@@ -1,24 +1,35 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useEffect, useState } from "react";
-import { Modal, Pressable, StyleSheet, Text, View } from "react-native";
+import {
+  KeyboardAvoidingView,
+  Modal,
+  Platform,
+  Pressable,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from "react-native";
 
 import { GameCover } from "@/components/game-cover";
 import { RatingInput } from "@/components/rating-input";
 import { Colors } from "@/constants/colors";
 import type { Review } from "@/features/library/library-types";
 
-type RatingEditorProps = {
+type ReviewEditorProps = {
   review: Review | null;
-  onSave: (id: string, rating: number) => void;
+  onSave: (id: string, rating: number, text: string) => void;
   onClose: () => void;
 };
 
-export function RatingEditor({ review, onSave, onClose }: RatingEditorProps) {
-  const [draft, setDraft] = useState(review?.rating ?? 0);
+export function ReviewEditor({ review, onSave, onClose }: ReviewEditorProps) {
+  const [draftRating, setDraftRating] = useState(review?.rating ?? 0);
+  const [draftText, setDraftText] = useState(review?.text ?? "");
 
   useEffect(() => {
     if (review) {
-      setDraft(review.rating);
+      setDraftRating(review.rating);
+      setDraftText(review.text);
     }
   }, [review]);
 
@@ -26,23 +37,28 @@ export function RatingEditor({ review, onSave, onClose }: RatingEditorProps) {
     return null;
   }
 
+  const canSave = draftRating >= 1;
+
   function handleSave() {
-    if (!review) {
+    if (!review || !canSave) {
       return;
     }
 
-    onSave(review.id, draft);
+    onSave(review.id, draftRating, draftText);
     onClose();
   }
 
   return (
     <Modal visible transparent animationType="fade" onRequestClose={onClose}>
-      <View style={styles.overlay}>
+      <KeyboardAvoidingView
+        style={styles.overlay}
+        behavior={Platform.OS === "ios" ? "padding" : undefined}
+      >
         <Pressable
           style={styles.backdrop}
           onPress={onClose}
           accessibilityRole="button"
-          accessibilityLabel="Cerrar edición de nota"
+          accessibilityLabel="Cerrar edición de reseña"
         />
 
         <View style={styles.sheetWrap}>
@@ -60,7 +76,7 @@ export function RatingEditor({ review, onSave, onClose }: RatingEditorProps) {
                 <Text style={styles.headerTitle} numberOfLines={2}>
                   {review.game}
                 </Text>
-                <Text style={styles.headerSubtitle}>Edita tu nota</Text>
+                <Text style={styles.headerSubtitle}>Edita tu reseña</Text>
               </View>
               <Pressable
                 onPress={onClose}
@@ -73,9 +89,24 @@ export function RatingEditor({ review, onSave, onClose }: RatingEditorProps) {
               </Pressable>
             </View>
 
-            <View style={styles.rating}>
-              <RatingInput value={draft} onChange={setDraft} />
-              <Text style={styles.ratingValue}>{`${draft} de 5`}</Text>
+            <View style={styles.field}>
+              <Text style={styles.label}>Tu nota</Text>
+              <RatingInput value={draftRating} onChange={setDraftRating} />
+              <Text style={styles.hint}>{`${draftRating} de 5`}</Text>
+            </View>
+
+            <View style={styles.field}>
+              <Text style={styles.label}>Tu comentario</Text>
+              <TextInput
+                value={draftText}
+                onChangeText={setDraftText}
+                placeholder="Escribe tu opinión..."
+                placeholderTextColor={Colors.textMuted}
+                multiline
+                maxLength={500}
+                accessibilityLabel="Tu comentario"
+                style={styles.input}
+              />
             </View>
 
             <View style={styles.actions}>
@@ -89,16 +120,22 @@ export function RatingEditor({ review, onSave, onClose }: RatingEditorProps) {
               </Pressable>
               <Pressable
                 onPress={handleSave}
+                disabled={!canSave}
                 accessibilityRole="button"
-                accessibilityLabel="Guardar nota"
-                style={[styles.action, styles.actionSave]}
+                accessibilityLabel="Guardar reseña"
+                accessibilityState={{ disabled: !canSave }}
+                style={[
+                  styles.action,
+                  styles.actionSave,
+                  !canSave && styles.actionDisabled,
+                ]}
               >
                 <Text style={styles.actionSaveText}>Guardar</Text>
               </Pressable>
             </View>
           </View>
         </View>
-      </View>
+      </KeyboardAvoidingView>
     </Modal>
   );
 }
@@ -135,7 +172,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingTop: 10,
     paddingBottom: 28,
-    gap: 18,
+    gap: 16,
   },
   handle: {
     alignSelf: "center",
@@ -177,14 +214,33 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     backgroundColor: Colors.background,
   },
-  rating: {
+  field: {
     alignItems: "flex-start",
     gap: 8,
   },
-  ratingValue: {
+  label: {
+    color: Colors.text,
+    fontSize: 13,
+    fontWeight: "600",
+  },
+  hint: {
     color: Colors.textMuted,
     fontSize: 12,
     fontWeight: "600",
+  },
+  input: {
+    width: "100%",
+    minHeight: 88,
+    backgroundColor: Colors.background,
+    borderWidth: 1,
+    borderColor: Colors.border,
+    borderRadius: 12,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    color: Colors.text,
+    fontSize: 13,
+    lineHeight: 19,
+    textAlignVertical: "top",
   },
   actions: {
     flexDirection: "row",
@@ -209,6 +265,9 @@ const styles = StyleSheet.create({
   },
   actionSave: {
     backgroundColor: Colors.primary,
+  },
+  actionDisabled: {
+    opacity: 0.5,
   },
   actionSaveText: {
     color: Colors.background,

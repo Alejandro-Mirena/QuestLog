@@ -8,7 +8,7 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import { RatingEditor } from "@/components/rating-editor";
+import { ReviewEditor } from "@/components/review-editor";
 import { Colors } from "@/constants/colors";
 import {
   contentWidth as getContentWidth,
@@ -34,7 +34,7 @@ import type { SocialTab } from "./social-types";
 
 export function SocialScreen() {
   const { width } = useWindowDimensions();
-  const { games, reviews, addGame, rateGame } = useLibrary();
+  const { games, reviews, addGame, saveReview } = useLibrary();
   const { showExampleActivity, showFriends } = useViewPreferences();
 
   const [tab, setTab] = useState<SocialTab>("activity");
@@ -111,9 +111,21 @@ export function SocialScreen() {
           <View style={styles.section}>
             <Text style={styles.sectionTitle}>Actividad reciente</Text>
             <View style={styles.feed}>
-              {events.map((event) => (
-                <ActivityItem key={event.id} event={event} />
-              ))}
+              {events.map((event) => {
+                const review = event.reviewId
+                  ? reviews.find((item) => item.id === event.reviewId)
+                  : undefined;
+
+                return (
+                  <ActivityItem
+                    key={event.id}
+                    event={event}
+                    onEdit={
+                      review ? () => setEditingReview(review) : undefined
+                    }
+                  />
+                );
+              })}
             </View>
           </View>
         )}
@@ -189,9 +201,9 @@ export function SocialScreen() {
         )}
       </ScrollView>
 
-      <RatingEditor
+      <ReviewEditor
         review={editingReview}
-        onSave={rateGame}
+        onSave={saveReview}
         onClose={() => setEditingReview(null)}
       />
     </SafeAreaView>

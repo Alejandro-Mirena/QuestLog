@@ -255,6 +255,7 @@ export function buildActivityFeed(
     minutesAgo: review.minutesAgo,
     rating: review.rating,
     quote: review.text,
+    reviewId: review.id,
   }));
 
   const reviewedIds = new Set(reviews.map((review) => review.id));

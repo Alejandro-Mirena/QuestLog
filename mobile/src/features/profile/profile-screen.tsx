@@ -8,7 +8,7 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import { RatingEditor } from "@/components/rating-editor";
+import { ReviewEditor } from "@/components/review-editor";
 import { Colors } from "@/constants/colors";
 import {
   contentWidth as getContentWidth,
@@ -27,7 +27,7 @@ import { StatsGrid } from "./stats-grid";
 
 export function ProfileScreen() {
   const { width } = useWindowDimensions();
-  const { games, reviews, rateGame } = useLibrary();
+  const { games, reviews, saveReview } = useLibrary();
 
   const [editingReview, setEditingReview] = useState<Review | null>(null);
 
@@ -84,9 +84,9 @@ export function ProfileScreen() {
         </View>
       </ScrollView>
 
-      <RatingEditor
+      <ReviewEditor
         review={editingReview}
-        onSave={rateGame}
+        onSave={saveReview}
         onClose={() => setEditingReview(null)}
       />
     </SafeAreaView>

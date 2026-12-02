@@ -1,6 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import {
   Pressable,
@@ -14,6 +14,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 
 import { GameCover } from "@/components/game-cover";
 import { RatingInput } from "@/components/rating-input";
+import { ReviewEditor } from "@/components/review-editor";
 import { StarRating } from "@/components/star-rating";
 import { Colors } from "@/constants/colors";
 import {
@@ -22,6 +23,7 @@ import {
 } from "@/constants/layout";
 import { CATALOG } from "@/features/library/catalog";
 import { useLibrary } from "@/features/library/library-context";
+import type { Review } from "@/features/library/library-types";
 import { STATUS_LABEL } from "@/features/log/status-picker";
 import { ReviewCard } from "@/features/profile/review-card";
 
@@ -52,7 +54,7 @@ function Chip({ label, highlight = false }: { label: string; highlight?: boolean
 
 export function GameDetailScreen({ id }: GameDetailScreenProps) {
   const router = useRouter();
-  const { games, reviews, addGame, rateGame } = useLibrary();
+  const { games, reviews, addGame, rateGame, saveReview } = useLibrary();
   const { width } = useWindowDimensions();
   const contentWidth = getContentWidth(width);
 
@@ -64,6 +66,8 @@ export function GameDetailScreen({ id }: GameDetailScreenProps) {
     [id, reviews]
   );
   const libraryGame = games.find((item) => item.id === id);
+
+  const [editingReview, setEditingReview] = useState<Review | null>(null);
 
   function handleBack() {
     if (router.canGoBack()) {
@@ -264,6 +268,11 @@ export function GameDetailScreen({ id }: GameDetailScreenProps) {
                     key={review.id}
                     review={review}
                     author={review.author}
+                    onEdit={
+                      review.id === game.id
+                        ? () => setEditingReview(review)
+                        : undefined
+                    }
                   />
                 ))}
               </View>
@@ -271,6 +280,12 @@ export function GameDetailScreen({ id }: GameDetailScreenProps) {
           </Section>
         </View>
       </ScrollView>
+
+      <ReviewEditor
+        review={editingReview}
+        onSave={saveReview}
+        onClose={() => setEditingReview(null)}
+      />
     </SafeAreaView>
   );
 }

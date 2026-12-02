@@ -1,10 +1,58 @@
 import { describe, expect, it } from "vitest";
 
 import { INITIAL_REVIEWS } from "./library-data";
-import { setGameRating } from "./review-rating";
+import { setGameRating, setGameReview } from "./review-rating";
+
+describe("setGameReview", () => {
+  it("crea una reseña con nota y texto", () => {
+    const reviews = setGameReview(
+      INITIAL_REVIEWS,
+      "nightreign",
+      5,
+      "  Las partidas son intensas.  "
+    );
+    const review = reviews.find((item) => item.id === "nightreign");
+
+    expect(review).toMatchObject({
+      id: "nightreign",
+      game: "Elden Ring: Nightreign",
+      rating: 5,
+      text: "Las partidas son intensas.",
+      minutesAgo: 0,
+    });
+  });
+
+  it("edita la nota y el texto sin duplicar la reseña", () => {
+    const reviews = setGameReview(INITIAL_REVIEWS, "silksong", 3, "Ahora me gusta más.");
+    const ownReviews = reviews.filter((item) => item.id === "silksong");
+
+    expect(ownReviews).toHaveLength(1);
+    expect(ownReviews[0]).toMatchObject({
+      rating: 3,
+      text: "Ahora me gusta más.",
+    });
+  });
+
+  it("conserva la fecha original de la reseña", () => {
+    const before = INITIAL_REVIEWS.find((item) => item.id === "silksong");
+    const reviews = setGameReview(INITIAL_REVIEWS, "silksong", 4, "Texto nuevo");
+    const after = reviews.find((item) => item.id === "silksong");
+
+    expect(after?.minutesAgo).toBe(before?.minutesAgo);
+  });
+
+  it("ignora ids desconocidos y notas fuera de rango", () => {
+    expect(
+      setGameReview(INITIAL_REVIEWS, "no-existe", 4, "Texto")
+    ).toBe(INITIAL_REVIEWS);
+    expect(setGameReview(INITIAL_REVIEWS, "silksong", 6, "Texto")).toBe(
+      INITIAL_REVIEWS
+    );
+  });
+});
 
 describe("setGameRating", () => {
-  it("crea una reseña cuando el juego no tiene nota propia", () => {
+  it("crea una reseña sin texto cuando el juego no tiene nota propia", () => {
     const reviews = setGameRating(INITIAL_REVIEWS, "nightreign", 4);
     const review = reviews.find((item) => item.id === "nightreign");
 
@@ -22,6 +70,14 @@ describe("setGameRating", () => {
 
     expect(ownReviews).toHaveLength(1);
     expect(ownReviews[0].rating).toBe(3);
+  });
+
+  it("conserva el texto existente al cambiar solo la nota", () => {
+    const before = INITIAL_REVIEWS.find((item) => item.id === "silksong");
+    const reviews = setGameRating(INITIAL_REVIEWS, "silksong", 2);
+    const after = reviews.find((item) => item.id === "silksong");
+
+    expect(after?.text).toBe(before?.text);
   });
 
   it("edita una nota recién creada sin duplicarla", () => {
