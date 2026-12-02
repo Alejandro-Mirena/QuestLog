@@ -33,6 +33,11 @@ type GameDetailScreenProps = {
   id: string;
 };
 
+type ReviewEditorState = {
+  review: Review;
+  isNew: boolean;
+};
+
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <View style={styles.section}>
@@ -61,13 +66,28 @@ export function GameDetailScreen({ id }: GameDetailScreenProps) {
   const game = CATALOG[id];
   const gameReviews = useMemo(() => buildGameReviews(id, reviews), [id, reviews]);
   const rating = useMemo(() => averageRating(gameReviews), [gameReviews]);
-  const ownRating = useMemo(
-    () => reviews.find((review) => review.id === id)?.rating ?? 0,
+  const ownReview = useMemo(
+    () => reviews.find((review) => review.id === id) ?? null,
     [id, reviews]
   );
   const libraryGame = games.find((item) => item.id === id);
 
-  const [editingReview, setEditingReview] = useState<Review | null>(null);
+  const newReview = useMemo<Review | null>(
+    () =>
+      game
+        ? {
+            id: game.id,
+            game: game.title,
+            rating: 0,
+            minutesAgo: 0,
+            text: "",
+            tone: game.tone,
+          }
+        : null,
+    [game]
+  );
+
+  const [editor, setEditor] = useState<ReviewEditorState | null>(null);
 
   function handleBack() {
     if (router.canGoBack()) {
@@ -209,18 +229,65 @@ export function GameDetailScreen({ id }: GameDetailScreenProps) {
 
           <View style={styles.rateCard}>
             <View style={styles.rateHeader}>
-              <Text style={styles.rateTitle}>Tu nota</Text>
+              <Text style={styles.rateTitle}>
+                {ownReview ? "Tu nota" : "Tu reseña"}
+              </Text>
               <Text style={styles.rateValue}>
-                {ownRating === 0 ? "Sin puntuar" : `${ownRating} de 5`}
+                {ownReview ? `${ownReview.rating} de 5` : "Sin puntuar"}
               </Text>
             </View>
-            <RatingInput
-              value={ownRating}
-              onChange={(value) => rateGame(game.id, value)}
-            />
-            <Text style={styles.rateHint}>
-              Tu nota se suma al promedio del juego.
-            </Text>
+
+            {ownReview ? (
+              <>
+                <RatingInput
+                  value={ownReview.rating}
+                  onChange={(value) => rateGame(game.id, value)}
+                />
+                <Text style={styles.rateHint}>
+                  Tu nota se suma al promedio del juego.
+                </Text>
+                <Pressable
+                  onPress={() =>
+                    setEditor({ review: ownReview, isNew: false })
+                  }
+                  accessibilityRole="button"
+                  accessibilityLabel={`Editar tu reseña de ${game.title}`}
+                  style={styles.rateAction}
+                >
+                  <Ionicons
+                    name="create-outline"
+                    size={13}
+                    color={Colors.primary}
+                    accessible={false}
+                  />
+                  <Text style={styles.rateActionText}>Editar reseña</Text>
+                </Pressable>
+              </>
+            ) : (
+              <>
+                <Text style={styles.rateHint}>
+                  Puntúa y escribe tu opinión en una sola reseña.
+                </Text>
+                <Pressable
+                  onPress={() =>
+                    newReview && setEditor({ review: newReview, isNew: true })
+                  }
+                  accessibilityRole="button"
+                  accessibilityLabel={`Escribir reseña de ${game.title}`}
+                  style={styles.rateActionPrimary}
+                >
+                  <Ionicons
+                    name="create-outline"
+                    size={15}
+                    color={Colors.background}
+                    accessible={false}
+                  />
+                  <Text style={styles.rateActionPrimaryText}>
+                    Escribir reseña
+                  </Text>
+                </Pressable>
+              </>
+            )}
           </View>
 
           <View style={styles.chipRow}>
@@ -270,7 +337,7 @@ export function GameDetailScreen({ id }: GameDetailScreenProps) {
                     author={review.author}
                     onEdit={
                       review.id === game.id
-                        ? () => setEditingReview(review)
+                        ? () => setEditor({ review, isNew: false })
                         : undefined
                     }
                   />
@@ -282,9 +349,10 @@ export function GameDetailScreen({ id }: GameDetailScreenProps) {
       </ScrollView>
 
       <ReviewEditor
-        review={editingReview}
+        review={editor?.review ?? null}
+        isNew={editor?.isNew ?? false}
         onSave={saveReview}
-        onClose={() => setEditingReview(null)}
+        onClose={() => setEditor(null)}
       />
     </SafeAreaView>
   );
@@ -445,6 +513,37 @@ const styles = StyleSheet.create({
   rateHint: {
     color: Colors.textMuted,
     fontSize: 11,
+  },
+  rateAction: {
+    alignSelf: "flex-start",
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 5,
+    borderWidth: 1,
+    borderColor: Colors.primary,
+    backgroundColor: `${Colors.primary}1F`,
+    borderRadius: 10,
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+  },
+  rateActionText: {
+    color: Colors.primary,
+    fontSize: 12,
+    fontWeight: "700",
+  },
+  rateActionPrimary: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+    backgroundColor: Colors.primary,
+    borderRadius: 10,
+    paddingVertical: 11,
+  },
+  rateActionPrimaryText: {
+    color: Colors.background,
+    fontSize: 13,
+    fontWeight: "700",
   },
   chipRow: {
     flexDirection: "row",

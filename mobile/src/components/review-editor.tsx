@@ -18,11 +18,17 @@ import type { Review } from "@/features/library/library-types";
 
 type ReviewEditorProps = {
   review: Review | null;
+  isNew?: boolean;
   onSave: (id: string, rating: number, text: string) => void;
   onClose: () => void;
 };
 
-export function ReviewEditor({ review, onSave, onClose }: ReviewEditorProps) {
+export function ReviewEditor({
+  review,
+  isNew = false,
+  onSave,
+  onClose,
+}: ReviewEditorProps) {
   const [draftRating, setDraftRating] = useState(review?.rating ?? 0);
   const [draftText, setDraftText] = useState(review?.text ?? "");
 
@@ -58,7 +64,9 @@ export function ReviewEditor({ review, onSave, onClose }: ReviewEditorProps) {
           style={styles.backdrop}
           onPress={onClose}
           accessibilityRole="button"
-          accessibilityLabel="Cerrar edición de reseña"
+          accessibilityLabel={
+            isNew ? "Cerrar creación de reseña" : "Cerrar edición de reseña"
+          }
         />
 
         <View style={styles.sheetWrap}>
@@ -76,7 +84,9 @@ export function ReviewEditor({ review, onSave, onClose }: ReviewEditorProps) {
                 <Text style={styles.headerTitle} numberOfLines={2}>
                   {review.game}
                 </Text>
-                <Text style={styles.headerSubtitle}>Edita tu reseña</Text>
+                <Text style={styles.headerSubtitle}>
+                  {isNew ? "Escribe tu reseña" : "Edita tu reseña"}
+                </Text>
               </View>
               <Pressable
                 onPress={onClose}
@@ -92,7 +102,9 @@ export function ReviewEditor({ review, onSave, onClose }: ReviewEditorProps) {
             <View style={styles.field}>
               <Text style={styles.label}>Tu nota</Text>
               <RatingInput value={draftRating} onChange={setDraftRating} />
-              <Text style={styles.hint}>{`${draftRating} de 5`}</Text>
+              <Text style={styles.hint}>
+                {draftRating === 0 ? "Sin puntuar" : `${draftRating} de 5`}
+              </Text>
             </View>
 
             <View style={styles.field}>
@@ -113,7 +125,7 @@ export function ReviewEditor({ review, onSave, onClose }: ReviewEditorProps) {
               <Pressable
                 onPress={onClose}
                 accessibilityRole="button"
-                accessibilityLabel="Cancelar edición"
+                accessibilityLabel="Cancelar"
                 style={[styles.action, styles.actionCancel]}
               >
                 <Text style={styles.actionCancelText}>Cancelar</Text>
@@ -122,7 +134,7 @@ export function ReviewEditor({ review, onSave, onClose }: ReviewEditorProps) {
                 onPress={handleSave}
                 disabled={!canSave}
                 accessibilityRole="button"
-                accessibilityLabel="Guardar reseña"
+                accessibilityLabel={isNew ? "Publicar reseña" : "Guardar reseña"}
                 accessibilityState={{ disabled: !canSave }}
                 style={[
                   styles.action,
@@ -130,7 +142,9 @@ export function ReviewEditor({ review, onSave, onClose }: ReviewEditorProps) {
                   !canSave && styles.actionDisabled,
                 ]}
               >
-                <Text style={styles.actionSaveText}>Guardar</Text>
+                <Text style={styles.actionSaveText}>
+                  {isNew ? "Publicar" : "Guardar"}
+                </Text>
               </Pressable>
             </View>
           </View>
