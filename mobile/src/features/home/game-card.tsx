@@ -24,7 +24,7 @@ export function GameCard({ id, title, genre, rating, tone }: GameCardProps) {
       style={styles.card}
     >
       <GameCover tone={tone} iconSize={36} style={styles.cover}>
-        {rating !== null && (
+        {rating !== null ? (
           <View style={styles.rating}>
             <Ionicons
               name="star"
@@ -33,6 +33,10 @@ export function GameCard({ id, title, genre, rating, tone }: GameCardProps) {
               accessible={false}
             />
             <Text style={styles.ratingText}>{rating.toFixed(1)}</Text>
+          </View>
+        ) : (
+          <View style={styles.rating}>
+            <Text style={styles.noRatingText}>Sin reseñas</Text>
           </View>
         )}
       </GameCover>
@@ -71,6 +75,11 @@ const styles = StyleSheet.create({
     color: Colors.text,
     fontSize: 11,
     fontWeight: '700',
+  },
+  noRatingText: {
+    color: Colors.textMuted,
+    fontSize: 10,
+    fontWeight: '600',
   },
   title: {
     color: Colors.text,
