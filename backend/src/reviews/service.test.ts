@@ -13,8 +13,8 @@ import {
   ReviewError,
   sortReviews,
   updateReview,
-} from "./reviews";
-import type { StoredReview } from "./reviews";
+} from "./service";
+import type { StoredReview } from "./service";
 import { ReviewStore } from "./store";
 
 const BASE_TIME = Date.UTC(2026, 0, 1, 12, 0, 0);

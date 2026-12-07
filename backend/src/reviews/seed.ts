@@ -1,4 +1,4 @@
-import type { StoredReview } from "./reviews";
+import type { StoredReview } from "./service";
 
 const MINUTE = 60 * 1000;
 const DAY = 24 * 60 * MINUTE;

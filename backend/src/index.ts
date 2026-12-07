@@ -1,8 +1,8 @@
 import { join } from "node:path";
 
 import { createApp } from "./app";
-import { buildSeed } from "./seed";
-import { ReviewStore } from "./store";
+import { buildSeed } from "./reviews/seed";
+import { ReviewStore } from "./reviews/store";
 
 const port = Number(process.env.PORT ?? 3001);
 const dataFile =

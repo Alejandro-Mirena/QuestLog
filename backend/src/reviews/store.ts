@@ -6,8 +6,8 @@ import {
   deleteReview,
   sortReviews,
   updateReview,
-} from "./reviews";
-import type { ReviewFields, StoredReview } from "./reviews";
+} from "./service";
+import type { ReviewFields, StoredReview } from "./service";
 
 /**
  * Guarda las reseñas en un archivo JSON.

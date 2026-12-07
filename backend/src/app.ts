@@ -2,10 +2,14 @@ import cors from "cors";
 import express from "express";
 import type { ErrorRequestHandler } from "express";
 
-import { isKnownGame } from "./games";
-import { parseReviewFields, ReviewError } from "./reviews";
-import type { ReviewStore } from "./store";
+import { createReviewsRouter } from "./reviews/routes";
+import { ReviewError } from "./reviews/service";
+import type { ReviewStore } from "./reviews/store";
 
+/**
+ * Crea la app Express.
+ * Aquí solo se configura el servidor y se montan los módulos por feature.
+ */
 export function createApp(store: ReviewStore) {
   const app = express();
 
@@ -16,57 +20,7 @@ export function createApp(store: ReviewStore) {
     res.json({ ok: true });
   });
 
-  app.get("/api/reviews", (_req, res) => {
-    res.json(store.list());
-  });
-
-  app.post("/api/reviews", (req, res, next) => {
-    try {
-      const body = req.body as { gameId?: unknown } | undefined;
-      const gameId = body?.gameId;
-
-      if (!isKnownGame(gameId)) {
-        throw new ReviewError(
-          422,
-          "UNKNOWN_GAME",
-          "El juego no existe en el catálogo."
-        );
-      }
-
-      const fields = parseReviewFields(body);
-      res.status(201).json(store.create(gameId, fields));
-    } catch (error) {
-      next(error);
-    }
-  });
-
-  app.put("/api/reviews/:gameId", (req, res, next) => {
-    try {
-      const { gameId } = req.params;
-
-      if (!isKnownGame(gameId)) {
-        throw new ReviewError(
-          422,
-          "UNKNOWN_GAME",
-          "El juego no existe en el catálogo."
-        );
-      }
-
-      const fields = parseReviewFields(req.body);
-      res.json(store.update(gameId, fields));
-    } catch (error) {
-      next(error);
-    }
-  });
-
-  app.delete("/api/reviews/:gameId", (req, res, next) => {
-    try {
-      store.remove(req.params.gameId);
-      res.status(204).end();
-    } catch (error) {
-      next(error);
-    }
-  });
+  app.use("/api/reviews", createReviewsRouter(store));
 
   const errorHandler: ErrorRequestHandler = (error, _req, res, _next) => {
     if (error instanceof ReviewError) {
