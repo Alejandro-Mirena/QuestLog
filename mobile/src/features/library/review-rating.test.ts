@@ -6,6 +6,7 @@ import {
   canCreateReview,
   countOwnReviews,
   MAX_REVIEWS,
+  removeGameReview,
   setGameRating,
   setGameReview,
 } from "./review-rating";
@@ -90,6 +91,20 @@ describe("límite de reseñas por usuario", () => {
 
     expect(review).toMatchObject({ rating: 2, text: "Cambio mi opinión" });
     expect(edited).toHaveLength(MAX_REVIEWS);
+  });
+});
+
+describe("removeGameReview", () => {
+  it("borra una reseña propia y libera un cupo", () => {
+    const reviews = removeGameReview(INITIAL_REVIEWS, "balatro");
+
+    expect(reviews).toHaveLength(MAX_REVIEWS - 1);
+    expect(reviews.some((review) => review.id === "balatro")).toBe(false);
+    expect(canCreateReview(reviews)).toBe(true);
+  });
+
+  it("ignora ids desconocidos sin tocar el estado", () => {
+    expect(removeGameReview(INITIAL_REVIEWS, "no-existe")).toBe(INITIAL_REVIEWS);
   });
 });
 

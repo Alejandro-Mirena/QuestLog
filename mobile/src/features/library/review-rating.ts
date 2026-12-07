@@ -17,6 +17,16 @@ export function canCreateReview(reviews: Review[]): boolean {
   return countOwnReviews(reviews) < MAX_REVIEWS;
 }
 
+export function removeGameReview(reviews: Review[], id: string): Review[] {
+  const existing = reviews.find((review) => review.id === id);
+
+  if (!existing || !isOwnReview(existing)) {
+    return reviews;
+  }
+
+  return reviews.filter((review) => review.id !== id);
+}
+
 export function setGameReview(
   reviews: Review[],
   id: string,

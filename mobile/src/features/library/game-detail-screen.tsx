@@ -13,6 +13,7 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { GameCover } from "@/components/game-cover";
+import { ConfirmDialog } from "@/components/confirm-dialog";
 import { RatingInput } from "@/components/rating-input";
 import { ReviewEditor } from "@/components/review-editor";
 import { StarRating } from "@/components/star-rating";
@@ -60,7 +61,8 @@ function Chip({ label, highlight = false }: { label: string; highlight?: boolean
 
 export function GameDetailScreen({ id }: GameDetailScreenProps) {
   const router = useRouter();
-  const { games, reviews, addGame, rateGame, saveReview } = useLibrary();
+  const { games, reviews, addGame, rateGame, saveReview, deleteReview } =
+    useLibrary();
   const { width } = useWindowDimensions();
   const contentWidth = getContentWidth(width);
 
@@ -90,6 +92,7 @@ export function GameDetailScreen({ id }: GameDetailScreenProps) {
   );
 
   const [editor, setEditor] = useState<ReviewEditorState | null>(null);
+  const [pendingDelete, setPendingDelete] = useState<Review | null>(null);
 
   function handleBack() {
     if (router.canGoBack()) {
@@ -346,6 +349,11 @@ export function GameDetailScreen({ id }: GameDetailScreenProps) {
                         ? () => setEditor({ review, isNew: false })
                         : undefined
                     }
+                    onDelete={
+                      review.id === game.id
+                        ? () => setPendingDelete(review)
+                        : undefined
+                    }
                   />
                 ))}
               </View>
@@ -359,6 +367,23 @@ export function GameDetailScreen({ id }: GameDetailScreenProps) {
         isNew={editor?.isNew ?? false}
         onSave={saveReview}
         onClose={() => setEditor(null)}
+      />
+
+      <ConfirmDialog
+        visible={pendingDelete !== null}
+        title="Borrar reseña"
+        message={
+          pendingDelete
+            ? `¿Seguro que quieres borrar tu reseña de ${pendingDelete.game}? Liberarás un cupo.`
+            : ""
+        }
+        onCancel={() => setPendingDelete(null)}
+        onConfirm={() => {
+          if (pendingDelete) {
+            deleteReview(pendingDelete.id);
+          }
+          setPendingDelete(null);
+        }}
       />
     </SafeAreaView>
   );

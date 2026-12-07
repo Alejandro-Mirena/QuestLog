@@ -22,6 +22,7 @@ type ReviewCardProps = {
   liked?: boolean;
   onLike?: () => void;
   onEdit?: () => void;
+  onDelete?: () => void;
 };
 
 type LikeButtonProps = {
@@ -138,6 +139,7 @@ export function ReviewCard({
   liked = false,
   onLike,
   onEdit,
+  onDelete,
 }: ReviewCardProps) {
   return (
     <View style={styles.card}>
@@ -163,22 +165,43 @@ export function ReviewCard({
 
       <View style={styles.ratingRow}>
         <StarRating rating={review.rating} />
-        {onEdit && (
-          <Pressable
-            onPress={onEdit}
-            hitSlop={8}
-            accessibilityRole="button"
-            accessibilityLabel={`Editar tu nota de ${review.game}`}
-            style={styles.edit}
-          >
-            <Ionicons
-              name="pencil"
-              size={12}
-              color={Colors.primary}
-              accessible={false}
-            />
-            <Text style={styles.editText}>Editar</Text>
-          </Pressable>
+        {(onEdit || onDelete) && (
+          <View style={styles.actions}>
+            {onEdit && (
+              <Pressable
+                onPress={onEdit}
+                hitSlop={8}
+                accessibilityRole="button"
+                accessibilityLabel={`Editar tu nota de ${review.game}`}
+                style={styles.edit}
+              >
+                <Ionicons
+                  name="pencil"
+                  size={12}
+                  color={Colors.primary}
+                  accessible={false}
+                />
+                <Text style={styles.editText}>Editar</Text>
+              </Pressable>
+            )}
+            {onDelete && (
+              <Pressable
+                onPress={onDelete}
+                hitSlop={8}
+                accessibilityRole="button"
+                accessibilityLabel={`Borrar tu reseña de ${review.game}`}
+                style={styles.edit}
+              >
+                <Ionicons
+                  name="trash-outline"
+                  size={12}
+                  color={Colors.danger}
+                  accessible={false}
+                />
+                <Text style={[styles.editText, styles.deleteText]}>Borrar</Text>
+              </Pressable>
+            )}
+          </View>
         )}
       </View>
 
@@ -229,6 +252,11 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     gap: 10,
   },
+  actions: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+  },
   edit: {
     flexDirection: "row",
     alignItems: "center",
@@ -239,6 +267,9 @@ const styles = StyleSheet.create({
     color: Colors.primary,
     fontSize: 11,
     fontWeight: "700",
+  },
+  deleteText: {
+    color: Colors.danger,
   },
   text: {
     color: Colors.textMuted,
