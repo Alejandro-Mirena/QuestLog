@@ -1,12 +1,30 @@
 import { describe, expect, it } from "vitest";
 
 import { INITIAL_REVIEWS } from "./library-data";
-import { setGameRating, setGameReview } from "./review-rating";
+import type { Review } from "./library-types";
+import {
+  canCreateReview,
+  countOwnReviews,
+  MAX_REVIEWS,
+  setGameRating,
+  setGameReview,
+} from "./review-rating";
+
+/** Base con hueco para crear una reseña nueva. */
+const WITH_ROOM = INITIAL_REVIEWS.slice(0, MAX_REVIEWS - 1);
+
+/** Construye un estado con el máximo de reseñas propias. */
+function buildAtLimit(): Review[] {
+  return ["silksong", "expedition-33", "balatro"].reduce(
+    (reviews, id) => setGameReview(reviews, id, 4, ""),
+    [] as Review[]
+  );
+}
 
 describe("setGameReview", () => {
   it("crea una reseña con nota y texto", () => {
     const reviews = setGameReview(
-      INITIAL_REVIEWS,
+      WITH_ROOM,
       "nightreign",
       5,
       "  Las partidas son intensas.  "
@@ -51,9 +69,33 @@ describe("setGameReview", () => {
   });
 });
 
+describe("límite de reseñas por usuario", () => {
+  it(`cuenta como máximo ${MAX_REVIEWS} reseñas propias`, () => {
+    expect(countOwnReviews(INITIAL_REVIEWS)).toBe(MAX_REVIEWS);
+    expect(canCreateReview(INITIAL_REVIEWS)).toBe(false);
+    expect(canCreateReview(WITH_ROOM)).toBe(true);
+  });
+
+  it("no crea una reseña nueva cuando se alcanzó el límite", () => {
+    const atLimit = buildAtLimit();
+
+    expect(setGameReview(atLimit, "nightreign", 5, "Otra más")).toBe(atLimit);
+    expect(setGameRating(atLimit, "nightreign", 5)).toBe(atLimit);
+  });
+
+  it("sigue permitiendo editar una reseña existente con el límite alcanzado", () => {
+    const atLimit = buildAtLimit();
+    const edited = setGameReview(atLimit, "silksong", 2, "Cambio mi opinión");
+    const review = edited.find((item) => item.id === "silksong");
+
+    expect(review).toMatchObject({ rating: 2, text: "Cambio mi opinión" });
+    expect(edited).toHaveLength(MAX_REVIEWS);
+  });
+});
+
 describe("setGameRating", () => {
   it("crea una reseña sin texto cuando el juego no tiene nota propia", () => {
-    const reviews = setGameRating(INITIAL_REVIEWS, "nightreign", 4);
+    const reviews = setGameRating(WITH_ROOM, "nightreign", 4);
     const review = reviews.find((item) => item.id === "nightreign");
 
     expect(review).toMatchObject({
@@ -81,7 +123,7 @@ describe("setGameRating", () => {
   });
 
   it("edita una nota recién creada sin duplicarla", () => {
-    const created = setGameRating(INITIAL_REVIEWS, "nightreign", 4);
+    const created = setGameRating(WITH_ROOM, "nightreign", 4);
     const edited = setGameRating(created, "nightreign", 2);
     const ownReviews = edited.filter((item) => item.id === "nightreign");
 

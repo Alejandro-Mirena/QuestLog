@@ -27,11 +27,11 @@ describe("buildPopularGames", () => {
 
   it("reacciona cuando el usuario puntúa un juego", () => {
     const before = buildPopularGames(INITIAL_REVIEWS).find(
-      (game) => game.id === "nightreign"
+      (game) => game.id === "balatro"
     );
-    const reviews = setGameRating(INITIAL_REVIEWS, "nightreign", 1);
+    const reviews = setGameRating(INITIAL_REVIEWS, "balatro", 1);
     const after = buildPopularGames(reviews).find(
-      (game) => game.id === "nightreign"
+      (game) => game.id === "balatro"
     );
 
     expect(after?.rating).not.toBe(before?.rating);

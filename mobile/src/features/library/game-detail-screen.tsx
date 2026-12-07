@@ -28,6 +28,7 @@ import { STATUS_LABEL } from "@/features/log/status-picker";
 import { ReviewCard } from "@/features/profile/review-card";
 
 import { averageRating, buildGameReviews } from "./game-reviews";
+import { canCreateReview, MAX_REVIEWS } from "./review-rating";
 
 type GameDetailScreenProps = {
   id: string;
@@ -71,6 +72,7 @@ export function GameDetailScreen({ id }: GameDetailScreenProps) {
     [id, reviews]
   );
   const libraryGame = games.find((item) => item.id === id);
+  const canCreate = canCreateReview(reviews);
 
   const newReview = useMemo<Review | null>(
     () =>
@@ -263,7 +265,7 @@ export function GameDetailScreen({ id }: GameDetailScreenProps) {
                   <Text style={styles.rateActionText}>Editar reseña</Text>
                 </Pressable>
               </>
-            ) : (
+            ) : canCreate ? (
               <>
                 <Text style={styles.rateHint}>
                   Puntúa y escribe tu opinión en una sola reseña.
@@ -287,6 +289,10 @@ export function GameDetailScreen({ id }: GameDetailScreenProps) {
                   </Text>
                 </Pressable>
               </>
+            ) : (
+              <Text style={styles.rateLimit}>
+                {`Alcanzaste el límite de ${MAX_REVIEWS} reseñas. Para cambiar tu opinión, edita una de tus reseñas desde tu perfil.`}
+              </Text>
             )}
           </View>
 
@@ -544,6 +550,11 @@ const styles = StyleSheet.create({
     color: Colors.background,
     fontSize: 13,
     fontWeight: "700",
+  },
+  rateLimit: {
+    color: Colors.textMuted,
+    fontSize: 12,
+    lineHeight: 18,
   },
   chipRow: {
     flexDirection: "row",
